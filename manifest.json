@@ -1,0 +1,25 @@
+{
+  "name": "My Device Finder - Violin Cell",
+  "short_name": "Perangkat",
+  "description": "Temukan dan bunyikan perangkat Android & iOS Violin Cell melalui Supabase Realtime, Apple Find My, dan Bark Critical Alert.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F2F7",
+  "theme_color": "#F2F2F7",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

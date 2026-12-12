@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Perangkat" />
+  <title>Perangkat — My Device Finder</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg-canvas: #F2F2F7;
+      --bg-card: #FFFFFF;
+      --bg-fill: rgba(118, 118, 128, 0.12);
+      --bg-fill-secondary: rgba(120, 120, 128, 0.16);
+      --glass-header: rgba(242, 242, 247, 0.78);
+      --glass-sheet: rgba(255, 255, 255, 0.88);
+      --glass-pill: rgba(255, 255, 255, 0.72);
+      --text-primary: #000000;
+      --text-secondary: rgba(60, 60, 67, 0.62);
+      --text-tertiary: rgba(60, 60, 67, 0.36);
+      --separator: rgba(60, 60, 67, 0.12);
+      --blue: #007AFF;
+      --blue-tint: rgba(0, 122, 255, 0.12);
+      --green: #34C759;
+      --green-tint: rgba(52, 199, 89, 0.14);
+      --orange: #FF9500;
+      --orange-tint: rgba(255, 149, 0, 0.14);
+      --red: #FF3B30;
+      --red-tint: rgba(255, 59, 48, 0.13);
+      --radius-card: 18px;
+      --radius-sheet: 28px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.sheet-open {
+      overflow: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Liquid Glass Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--glass-header);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      backdrop-filter: blur(24px) saturate(180%);
+      border-bottom: 0.5px solid var(--separator);
+      padding: calc(max(12px, env(safe-area-inset-top))) 16px 12px;
+    }
+
+    .header-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .large-title {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--glass-pill);
+      border: 0.5px solid rgba(60, 60, 67, 0.1);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--orange);
+      flex-shrink: 0;
+    }
+
+    .status-dot.green { background: var(--green); }
+    .status-dot.blue { background: var(--blue); }
+    .status-dot.orange { background: var(--orange); }
+    .status-dot.red { background: var(--red); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .glass-icon-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 0.5px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.72);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      backdrop-filter: blur(16px) saturate(180%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .glass-icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(255, 255, 255, 0.95);
+    }
+
+    .unread-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 1.5px solid #FFFFFF;
+      display: none;
+    }
+
+    .unread-dot.visible {
+      display: block;
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px calc(max(28px, env(safe-area-inset-bottom)) + 20px);
+    }
+
+    /* Search & Segmented Control */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 34px 0 36px;
+      border: none;
+      border-radius: 12px;
+      background: var(--bg-fill);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      outline: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-input:focus {
+      background: rgba(118, 118, 128, 0.16);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(60, 60, 67, 0.24);
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+      padding: 3px;
+      border-radius: 11px;
+      background: var(--bg-fill);
+    }
+
+    .segmented-control.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      border: none;
+      border-radius: 8.5px;
+      padding: 6px 8px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, font-weight 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Setup Needed Inline Callout */
+    .setup-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 0.5px solid rgba(0, 122, 255, 0.22);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .setup-banner.visible {
+      display: flex;
+    }
+
+    .setup-banner-text {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .setup-banner-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .banner-link-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 13px;
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Contextual Stop All Alarms Banner */
+    .stop-all-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: rgba(255, 59, 48, 0.1);
+      border: 0.5px solid rgba(255, 59, 48, 0.25);
+    }
+
+    .stop-all-banner.visible {
+      display: flex;
+    }
+
+    .stop-all-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pulse-ring-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      flex-shrink: 0;
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 48, 0.45); }
+      50% { box-shadow: 0 0 0 7px rgba(255, 59, 48, 0); }
+    }
+
+    .stop-all-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #B42318;
+    }
+
+    .stop-all-sub {
+      font-size: 12px;
+      color: rgba(180, 35, 24, 0.8);
+    }
+
+    .stop-all-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--red);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stop-all-btn:active {
+      opacity: 0.82;
+    }
+
+    /* Grouped Inset Lists */
+    .group-section {
+      margin-bottom: 22px;
+    }
+
+    .group-header {
+      padding: 0 14px 7px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .grouped-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-card);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 0.5px 0 rgba(60, 60, 67, 0.05);
+      overflow: hidden;
+    }
+
+    .device-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: background-color 0.14s ease;
+    }
+
+    .device-row:active {
+      background: rgba(60, 60, 67, 0.06);
+    }
+
+    .device-row + .device-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 68px;
+      right: 0;
+      height: 0.5px;
+      background: var(--separator);
+    }
+
+    .device-row.is-ringing {
+      background: rgba(255, 59, 48, 0.05);
+    }
+
+    .device-avatar {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #F2F2F7;
+      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1C1C1E;
+      flex-shrink: 0;
+    }
+
+    .device-avatar.ios {
+      background: #F5F5F7;
+      color: #1C1C1E;
+    }
+
+    .device-avatar.android {
+      background: rgba(0, 122, 255, 0.08);
+      color: var(--blue);
+    }
+
+    .online-indicator {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      background: #AEAEB2;
+    }
+
+    .online-indicator.online {
+      background: var(--green);
+    }
+
+    .online-indicator.ringing {
+      background: var(--red);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    .device-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .device-name-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .device-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ringing-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--red);
+      background: var(--red-tint);
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .device-sub {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6.5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+    }
+
+    .net-badge.shop {
+      background: var(--green-tint);
+      color: #1B7F37;
+    }
+
+    .net-badge.away {
+      background: rgba(118, 118, 128, 0.11);
+      color: var(--text-secondary);
+    }
+
+    .battery-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .battery-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+    }
+
+    .battery-inline.low { color: var(--red); font-weight: 600; }
+    .battery-inline.ok { color: #1C1C1E; }
+    .battery-inline.charging { color: #1B7F37; }
+
+    .smart-bat-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6.5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .smart-bat-badge.warn {
+      background: var(--red-tint);
+      color: var(--red);
+    }
+
+    .smart-bat-badge.full {
+      background: var(--orange-tint);
+      color: #B25E00;
+    }
+
+    .row-action {
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .pill-btn.ring {
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+
+    .pill-btn.stop {
+      background: var(--red);
+      color: #FFFFFF;
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 40px 20px;
+      border-radius: var(--radius-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .empty-state.visible {
+      display: block;
+    }
+
+    /* Native iOS Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.28);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.26s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      display: flex;
+      flex-direction: column;
+      border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+      background: var(--glass-sheet);
+      -webkit-backdrop-filter: blur(28px) saturate(190%);
+      backdrop-filter: blur(28px) saturate(190%);
+      border-top: 0.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.14);
+      transform: translateY(100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-grabber-wrap {
+      padding: 9px 0 4px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(60, 60, 67, 0.22);
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 18px 12px;
+      border-bottom: 0.5px solid var(--separator);
+      flex-shrink: 0;
+    }
+
+    .sheet-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .sheet-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg-fill);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-body {
+      padding: 14px 16px calc(max(24px, env(safe-area-inset-bottom)) + 8px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sheet-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      overflow: hidden;
+    }
+
+    .sheet-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    .sheet-kv-row + .sheet-kv-row {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .sheet-kv-label {
+      color: var(--text-secondary);
+    }
+
+    .sheet-kv-val {
+      font-weight: 600;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    .sheet-field-group {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sheet-field-group + .sheet-field-group {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .ios-input, .ios-textarea {
+      width: 100%;
+      border: 0.5px solid rgba(60, 60, 67, 0.16);
+      border-radius: 11px;
+      background: #F9F9FB;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    .ios-input:focus, .ios-textarea:focus {
+      border-color: var(--blue);
+      background: #FFFFFF;
+    }
+
+    .ios-textarea {
+      resize: vertical;
+      min-height: 74px;
+      line-height: 1.4;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 15px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .primary-cta:active {
+      transform: scale(0.98);
+    }
+
+    .primary-cta.stop {
+      background: var(--red);
+    }
+
+    .primary-cta.secondary {
+      height: 42px;
+      font-size: 14px;
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+
+    .primary-cta.danger-ghost {
+      height: 42px;
+      font-size: 14px;
+      background: var(--red-tint);
+      color: var(--red);
+    }
+
+    /* Native iOS Toggle Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      font-weight: 500;
+    }
+
+    .switch-row + .switch-row,
+    .sheet-field-group + .switch-row,
+    .switch-row + .sheet-field-group {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .ios-switch {
+      position: relative;
+      display: inline-block;
+      width: 51px;
+      height: 31px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: rgba(120, 120, 128, 0.24);
+      border-radius: 999px;
+      transition: background-color 0.22s ease;
+    }
+
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      height: 27px;
+      width: 27px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.16);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background-color: var(--green);
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    .inline-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-input-row .ios-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .small-save-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .helper-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Clipboard History */
+    .clip-item {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-item + .clip-item {
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .clip-text {
+      font-size: 14px;
+      line-height: 1.42;
+      color: var(--text-primary);
+      word-break: break-word;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+
+    .clip-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clip-sender {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .clip-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .mini-btn.copy {
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+
+    .mini-btn.del {
+      background: var(--bg-fill);
+      color: var(--red);
+    }
+
+    /* Toast */
+    .toast-host {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(20px, env(safe-area-inset-bottom)) + 8px);
+      transform: translateX(-50%);
+      z-index: 90;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-pill {
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: rgba(28, 28, 30, 0.9);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-pill.error {
+      background: rgba(217, 45, 32, 0.94);
+    }
+
+    .toast-pill.success {
+      background: rgba(22, 128, 57, 0.94);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Liquid Glass Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">My Device Finder</div>
+          <div class="title-row">
+            <h1 class="large-title">Perangkat</h1>
+            <div class="status-pill" id="connectionPill">
+              <span class="status-dot orange" id="connectionDot"></span>
+              <span id="connectionText">Memeriksa...</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="glass-icon-btn" id="btnOpenClipboard" aria-label="Papan Klip">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="9" y="3" width="6" height="4" rx="1.5" />
+              <path d="M9 12h6M9 16h4" />
+            </svg>
+            <span class="unread-dot" id="clipboardUnreadDot"></span>
+          </button>
+          <button type="button" class="glass-icon-btn" id="btnOpenSettings" aria-label="Pengaturan">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Search & Filter -->
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </span>
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari perangkat atau alamat IP..." autocomplete="off" />
+        <button type="button" id="btnClearSearch" class="search-clear" aria-label="Hapus pencarian">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="segmented-control" role="tablist" aria-label="Filter Sistem Operasi">
+        <button type="button" class="seg-btn active" data-filter="all">Semua (<span id="countAll">8</span>)</button>
+        <button type="button" class="seg-btn" data-filter="android">Android (<span id="countAndroid">6</span>)</button>
+        <button type="button" class="seg-btn" data-filter="ios">iOS (<span id="countIos">2</span>)</button>
+      </div>
+    </div>
+
+    <!-- Setup Callout (when credentials are missing in Cloud or Offline mode) -->
+    <div id="setupBanner" class="setup-banner">
+      <div class="setup-banner-text">
+        Kredensial Cloud belum diatur
+        <span class="setup-banner-sub">Tempel Kode Setup dari server lokal agar status &amp; alarm aktif 24 jam.</span>
+      </div>
+      <button type="button" class="banner-link-btn" id="btnBannerSetup">Atur</button>
+    </div>
+
+    <!-- Contextual Banner: Matikan Semua Alarm -->
+    <div id="stopAllBanner" class="stop-all-banner">
+      <div class="stop-all-info">
+        <span class="pulse-ring-dot"></span>
+        <div>
+          <div class="stop-all-title" id="stopAllTitle">1 perangkat sedang berbunyi</div>
+          <div class="stop-all-sub">Ketuk untuk menghentikan semua alarm sekaligus</div>
+        </div>
+      </div>
+      <button type="button" class="stop-all-btn" id="btnStopAll">Matikan Semua</button>
+    </div>
+
+    <!-- Grouped Inset Device Lists -->
+    <div id="deviceGroupsContainer"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      Tidak ada perangkat yang cocok dengan pencarian Anda.
+    </div>
+  </main>
+
+  <!-- Device Detail Bottom Sheet -->
+  <div id="deviceSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetDeviceName">
+    <div class="sheet-panel">
+      <div class="sheet-grabber-wrap"><div class="sheet-grabber"></div></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <div id="sheetDeviceAvatar" class="device-avatar"></div>
+          <div style="min-width:0">
+            <h2 id="sheetDeviceName" class="sheet-title">Perangkat</h2>
+            <div id="sheetDeviceSubtitle" class="sheet-subtitle">Detail &amp; Kontrol</div>
+          </div>
+        </div>
+        <button type="button" class="sheet-close-btn" id="btnCloseDeviceSheet" aria-label="Tutup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body" id="deviceSheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Shared Clipboard Bottom Sheet -->
+  <div id="clipboardSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="clipboardSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-grabber-wrap"><div class="sheet-grabber"></div></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <div class="device-avatar android">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+              <rect x="9" y="3" width="6" height="4" rx="1.5" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="clipboardSheetTitle" class="sheet-title">Papan Klip</h2>
+            <div class="sheet-subtitle">Kirim teks antar Android, iPhone &amp; Laptop</div>
+          </div>
+        </div>
+        <button type="button" class="sheet-close-btn" id="btnCloseClipboardSheet" aria-label="Tutup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <div class="sheet-card">
+          <div class="sheet-field-group">
+            <label class="field-label" for="clipboardInput">Teks untuk dikirim</label>
+            <textarea id="clipboardInput" class="ios-textarea" placeholder="Tempel resi, nomor HP, atau tautan di sini..."></textarea>
+            <button type="button" id="btnSendClipboard" class="primary-cta" style="height:44px;font-size:15px;">
+              Kirim ke Semua Perangkat
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="group-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Riwayat Klip (Maks. 10)</span>
+            <button type="button" id="btnClearAllClips" style="border:none;background:none;color:var(--red);font-family:var(--font-sans);font-size:12px;font-weight:600;cursor:pointer;padding:0;">Bersihkan</button>
+          </div>
+          <div id="clipboardHistoryList" class="sheet-card"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Bottom Sheet -->
+  <div id="settingsSheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-grabber-wrap"><div class="sheet-grabber"></div></div>
+      <div class="sheet-header">
+        <div class="sheet-title-wrap">
+          <div class="device-avatar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="settingsSheetTitle" class="sheet-title">Pengaturan</h2>
+            <div id="settingsModeLabel" class="sheet-subtitle">Koneksi &amp; Transfer Kredensial</div>
+          </div>
+        </div>
+        <button type="button" class="sheet-close-btn" id="btnCloseSettingsSheet" aria-label="Tutup">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body">
+        <!-- 1-Click Setup Code Card -->
+        <div class="sheet-card">
+          <div id="exportSetupBlock" class="sheet-field-group hidden">
+            <div class="field-label">Transfer ke Versi Online (HTTPS)</div>
+            <p class="helper-note">Salin seluruh konfigurasi (Supabase &amp; Bark Key iPhone) sebagai Kode Setup untuk ditempel di Safari iPhone atau GitHub Pages.</p>
+            <button type="button" id="btnCopySetupCode" class="primary-cta secondary">
+              Salin Kode Setup untuk Versi Online
+            </button>
+          </div>
+
+          <div class="sheet-field-group">
+            <label class="field-label" for="setupCodePaste">Tempel Kode Setup (JSON / Base64)</label>
+            <textarea id="setupCodePaste" class="ios-textarea mono" placeholder="Tempel kode setup Base64 atau JSON di sini..."></textarea>
+            <button type="button" id="btnApplySetupCode" class="primary-cta secondary">
+              Terapkan Kode Setup
+            </button>
+          </div>
+        </div>
+
+        <!-- Manual Credentials Form -->
+        <form id="settingsForm" class="sheet-card">
+          <div id="localServerFields">
+            <div class="sheet-field-group">
+              <label class="field-label" for="cfgServerUrl">URL Server Laptop (Opsional, LAN)</label>
+              <input id="cfgServerUrl" class="ios-input" type="url" placeholder="Kosongkan = origin saat ini" />
+            </div>
+            <label class="switch-row">
+              <span>Paksa Mode Cloud</span>
+              <span class="ios-switch">
+                <input id="cfgForceDirect" type="checkbox" />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="sheet-field-group">
+            <label class="field-label" for="cfgSupabaseUrl">SUPABASE_URL</label>
+            <input id="cfgSupabaseUrl" class="ios-input" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" autocomplete="off" />
+          </div>
+
+          <div class="sheet-field-group">
+            <label class="field-label" for="cfgSupabaseAnonKey">SUPABASE_ANON_KEY</label>
+            <textarea id="cfgSupabaseAnonKey" class="ios-textarea mono" placeholder="Anon / publishable key Supabase"></textarea>
+          </div>
+
+          <div class="sheet-field-group">
+            <label class="field-label" for="cfgBridgeSecret">BRIDGE_SECRET</label>
+            <input id="cfgBridgeSecret" class="ios-input" type="password" placeholder="Secret bersama antara server, web, dan APK" autocomplete="off" />
+          </div>
+
+          <div class="sheet-field-group">
+            <button type="submit" class="primary-cta" style="height:46px;font-size:15px;">Simpan Pengaturan</button>
+          </div>
+        </form>
+
+        <!-- Local Utilities & Reset -->
+        <div class="sheet-card">
+          <div id="localRefreshBlock" class="sheet-field-group hidden">
+            <button type="button" id="btnRefreshIcloud" class="primary-cta secondary">
+              Segarkan Status &amp; Baterai iCloud
+            </button>
+          </div>
+          <div class="sheet-field-group">
+            <button type="button" id="btnResetSettings" class="primary-cta danger-ghost">
+              Hapus Kredensial di Browser Ini
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toastHost" class="toast-host"></div>
+
+  <script>
+    const STORAGE_SETTINGS_KEY = 'mdf_client_settings_v2';
+    const LEGACY_SETTINGS_KEY = 'mdf_client_settings_v1';
+    const STORAGE_DEVICES_KEY = 'mdf_devices_cache_v2';
+    const LEGACY_DEVICES_KEY = 'mdf_devices_cache_v1';
+    const STORAGE_CLIPBOARD_KEY = 'mdf_clipboard_v1';
+
+    const PRIMARY_GROUP_IDS = ['pixel-4', 'pixel-3xl', 'moto-g45'];
+    const SECONDARY_GROUP_IDS = ['iphone-15-plus', 'iphone-14', 'redmi-note-12-pro', 'redmi-note-11', 'redmi-pad-2'];
+
+    const DEFAULT_DEVICES = [
+      { id: 'pixel-4', name: 'Pixel 4', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 4 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'pixel-3xl', name: 'Pixel 3 XL', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 3 XL ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'moto-g45', name: 'Motorola G45', os: 'android', icon: 'smartphone', tts_text: 'Halo, Motorola G45 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'iphone-15-plus', name: 'iPhone 15 Plus', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 15 Plus ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'iphone-14', name: 'iPhone 14', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 14 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'redmi-note-12-pro', name: 'Redmi Note 12 Pro', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 12 Pro ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'redmi-note-11', name: 'Redmi Note 11', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 11 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
+      { id: 'redmi-pad-2', name: 'Redmi Pad 2', os: 'android', icon: 'tablet', tts_text: 'Halo, Redmi Pad 2 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false }
+    ];
+
+    const state = {
+      devices: [],
+      filter: 'all',
+      search: '',
+      activeDeviceId: null,
+      busyIds: new Set(),
+      stoppingAll: false,
+      serverOnline: false,
+      supabaseConnected: false,
+      wsConnected: false,
+      sse: null,
+      ws: null,
+      wsHeartbeatTimer: null,
+      wsReconnectTimer: null,
+      wsReconnectAttempt: 0,
+      wsStopping: false,
+      clientConfigSyncing: false,
+      clips: [],
+      clipboardUnread: false,
+      clipboardSheetOpen: false
+    };
+
+    function isLocalOrLanHost(hostname) {
+      if (!hostname) return true;
+      const h = hostname.toLowerCase();
+      if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) return true;
+      if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+      if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+      if (/^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+      return false;
+    }
+
+    function isCloudHttpsMode() {
+      return window.location.protocol === 'https:' && !isLocalOrLanHost(window.location.hostname);
+    }
+
+    function loadClientSettings() {
+      const defaults = { serverUrl: '', supabaseUrl: '', supabaseAnonKey: '', bridgeSecret: '', forceDirect: false };
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS_KEY) || localStorage.getItem(LEGACY_SETTINGS_KEY);
+        if (raw) {
+          return { ...defaults, ...JSON.parse(raw) };
+        }
+      } catch (_) {}
+      return defaults;
+    }
+
+    function saveClientSettings(cfg) {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify(cfg));
+    }
+
+    function hasDirectCredentials(cfg = loadClientSettings()) {
+      return Boolean(
+        cfg.supabaseUrl && cfg.supabaseUrl.trim() &&
+        cfg.supabaseAnonKey && cfg.supabaseAnonKey.trim() &&
+        cfg.bridgeSecret && cfg.bridgeSecret.trim()
+      );
+    }
+
+    function getApiBase() {
+      if (isCloudHttpsMode()) return '';
+      const cfg = loadClientSettings();
+      if (cfg.serverUrl && cfg.serverUrl.trim()) {
+        return cfg.serverUrl.trim().replace(/\/+$/, '');
+      }
+      return '';
+    }
+
+    function loadDevicesCache() {
+      const defaultsById = Object.fromEntries(DEFAULT_DEVICES.map((d) => [d.id, structuredClone(d)]));
+      try {
+        const raw = localStorage.getItem(STORAGE_DEVICES_KEY) || localStorage.getItem(LEGACY_DEVICES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const seen = new Set();
+            const merged = parsed.map((item) => {
+              seen.add(item.id);
+              const base = defaultsById[item.id] || {};
+              return { ...base, ...item };
+            });
+            DEFAULT_DEVICES.forEach((d) => {
+              if (!seen.has(d.id)) merged.push(structuredClone(d));
+            });
+            return merged;
+          }
+        }
+      } catch (_) {}
+      return structuredClone(DEFAULT_DEVICES);
+    }
+
+    function saveDevicesCache() {
+      try {
+        localStorage.setItem(STORAGE_DEVICES_KEY, JSON.stringify(state.devices));
+      } catch (_) {}
+    }
+
+    function loadClips() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CLIPBOARD_KEY);
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) return arr.slice(0, 10);
+        }
+      } catch (_) {}
+      return [];
+    }
+
+    function saveClips() {
+      try {
+        localStorage.setItem(STORAGE_CLIPBOARD_KEY, JSON.stringify(state.clips.slice(0, 10)));
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeTime(iso) {
+      if (!iso) return 'Belum pernah aktif';
+      const ts = new Date(iso).getTime();
+      if (Number.isNaN(ts)) return 'Belum pernah aktif';
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 15) return 'Baru saja';
+      if (diffSec < 60) return `${diffSec} dtk lalu`;
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins} mnt lalu`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs} jam lalu`;
+      return `${Math.floor(hrs / 24)} hari lalu`;
+    }
+
+    function formatExactClock(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return '-';
+      return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function isDeviceOnline(dev) {
+      if (!isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect && typeof dev.online === 'boolean') {
+        return dev.online;
+      }
+      if (!dev.last_seen) return false;
+      const ts = new Date(dev.last_seen).getTime();
+      if (Number.isNaN(ts)) return false;
+      return (Date.now() - ts) <= 180000;
+    }
+
+    function getNetworkInfo(dev, online) {
+      const ip = String(dev.local_ip || '').trim();
+      if (ip.startsWith('192.168.100.')) {
+        return { kind: 'shop', label: 'Wi-Fi Toko' };
+      }
+      if (ip || online) {
+        return { kind: 'away', label: 'Wi-Fi Lain / Seluler' };
+      }
+      return null;
+    }
+
+    function getSmartBatteryLabel(battery, isCharging) {
+      if (battery === null || battery === undefined || Number.isNaN(Number(battery))) return null;
+      const pct = Number(battery);
+      if (pct >= 98 && isCharging) return { text: 'Penuh • Cabut', cls: 'full' };
+      if (pct < 20 && !isCharging) return { text: 'Perlu Cas', cls: 'warn' };
+      return null;
+    }
+
+    function showToast(message, type = 'info') {
+      const host = document.getElementById('toastHost');
+      const el = document.createElement('div');
+      el.className = `toast-pill ${type === 'error' ? 'error' : type === 'success' ? 'success' : ''}`;
+      el.textContent = message;
+      host.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 3400);
+    }
+
+    /* Inline SVG Hardware Silhouettes (stroke-width="1.75") */
+    function renderDeviceSilhouette(dev, size = 22) {
+      if (dev.icon === 'tablet') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="2.5" width="17" height="19" rx="2.8" />
+            <circle cx="12" cy="5.2" r="0.6" fill="currentColor" stroke="none" />
+            <line x1="9.5" y1="18.7" x2="14.5" y2="18.7" />
+          </svg>
+        `;
+      }
+      if (dev.os === 'ios') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6.5" y="2" width="11" height="20" rx="2.75" />
+            <rect x="10" y="4.2" width="4" height="1.15" rx="0.575" fill="currentColor" stroke="none" />
+            <line x1="10" y1="19.4" x2="14" y2="19.4" />
+          </svg>
+        `;
+      }
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6.75" y="2.25" width="10.5" height="19.5" rx="2.1" />
+          <circle cx="12" cy="4.85" r="0.7" fill="currentColor" stroke="none" />
+          <line x1="10.2" y1="19.4" x2="13.8" y2="19.4" />
+        </svg>
+      `;
+    }
+
+    function renderBatterySvg(battery) {
+      const valid = battery !== null && battery !== undefined && !Number.isNaN(Number(battery));
+      const pct = valid ? Math.max(0, Math.min(100, Number(battery))) : 0;
+      const fillWidth = valid ? Math.max(1.5, (pct / 100) * 12) : 0;
+      const fillColor = !valid ? 'transparent' : pct < 20 ? '#FF3B30' : pct <= 40 ? '#FF9500' : 'currentColor';
+      return `
+        <svg width="21" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
+          <rect x="1" y="1.5" width="16.5" height="9" rx="2.4" stroke="currentColor" stroke-width="1.4" opacity="0.82" />
+          <path d="M19 4.4v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+          ${valid ? `<rect x="2.6" y="3.1" width="${fillWidth.toFixed(1)}" height="5.8" rx="1.1" fill="${fillColor}" />` : ''}
+        </svg>
+      `;
+    }
+
+    function renderBoltSvg() {
+      return `
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13 2 4.5 13.5h6.2L9.5 22l9-11.5h-6.2L13 2Z" />
+        </svg>
+      `;
+    }
+
+    function updateConnectionUI() {
+      const dot = document.getElementById('connectionDot');
+      const text = document.getElementById('connectionText');
+      const setupBanner = document.getElementById('setupBanner');
+      const cfg = loadClientSettings();
+      const cloudOnly = isCloudHttpsMode();
+
+      if (!cloudOnly && state.serverOnline && !cfg.forceDirect) {
+        dot.className = `status-dot ${state.supabaseConnected ? 'green' : 'blue'}`;
+        text.textContent = state.supabaseConnected ? 'Lokal Aktif' : 'Lokal Saja';
+        setupBanner.classList.remove('visible');
+        return;
+      }
+
+      if (hasDirectCredentials(cfg)) {
+        if (state.wsConnected) {
+          dot.className = 'status-dot green';
+          text.textContent = 'Cloud Aktif';
+        } else {
+          dot.className = 'status-dot orange';
+          text.textContent = 'Menghubungkan...';
+        }
+        setupBanner.classList.remove('visible');
+      } else {
+        dot.className = 'status-dot red';
+        text.textContent = 'Perlu Setup';
+        setupBanner.classList.add('visible');
+      }
+    }
+
+    function updateFilterUI() {
+      document.getElementById('countAll').textContent = state.devices.length;
+      document.getElementById('countAndroid').textContent = state.devices.filter((d) => d.os === 'android').length;
+      document.getElementById('countIos').textContent = state.devices.filter((d) => d.os === 'ios').length;
+
+      document.querySelectorAll('.seg-btn[data-filter]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === state.filter);
+      });
+
+      const clearBtn = document.getElementById('btnClearSearch');
+      clearBtn.classList.toggle('visible', state.search.length > 0);
+    }
+
+    function updateStopAllBanner() {
+      const ringing = state.devices.filter((d) => Boolean(d.is_ringing));
+      const banner = document.getElementById('stopAllBanner');
+      const title = document.getElementById('stopAllTitle');
+      const btn = document.getElementById('btnStopAll');
+      if (ringing.length > 0) {
+        banner.classList.add('visible');
+        title.textContent = `${ringing.length} perangkat sedang berbunyi`;
+        btn.disabled = state.stoppingAll;
+        btn.textContent = state.stoppingAll ? 'Menghentikan...' : 'Matikan Semua';
+      } else {
+        banner.classList.remove('visible');
+      }
+    }
+
+    function renderDeviceRow(dev) {
+      const online = isDeviceOnline(dev);
+      const busy = state.busyIds.has(dev.id);
+      const batPct = (dev.battery !== null && dev.battery !== undefined) ? Math.round(Number(dev.battery)) : null;
+      const net = getNetworkInfo(dev, online);
+      const smartBat = getSmartBatteryLabel(batPct, Boolean(dev.is_charging));
+      const batClass = batPct !== null && batPct < 20 && !dev.is_charging
+        ? 'low'
+        : dev.is_charging
+          ? 'charging'
+          : 'ok';
+
+      return `
+        <div class="device-row ${dev.is_ringing ? 'is-ringing' : ''}" data-device-id="${escapeHtml(dev.id)}" role="button" tabindex="0">
+          <div class="device-avatar ${dev.os === 'ios' ? 'ios' : 'android'}">
+            ${renderDeviceSilhouette(dev, 21)}
+            <span class="online-indicator ${dev.is_ringing ? 'ringing' : (online ? 'online' : '')}"></span>
+          </div>
+
+          <div class="device-main">
+            <div class="device-name-line">
+              <span class="device-name">${escapeHtml(dev.name)}</span>
+              ${dev.is_ringing ? '<span class="ringing-tag">Berbunyi</span>' : ''}
+            </div>
+
+            <div class="device-sub">
+              <span class="tabular">${escapeHtml(formatRelativeTime(dev.last_seen))}</span>
+              ${net ? `<span class="net-badge ${net.kind}">${escapeHtml(net.label)}</span>` : ''}
+            </div>
+
+            <div class="battery-row">
+              <span class="battery-inline tabular ${batClass}">
+                ${renderBatterySvg(batPct)}
+                <span>${batPct !== null ? `${batPct}%` : 'N/A'}</span>
+                ${dev.is_charging ? renderBoltSvg() : ''}
+              </span>
+              ${smartBat ? `<span class="smart-bat-badge ${smartBat.cls}">${escapeHtml(smartBat.text)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="row-action">
+            ${dev.is_ringing
+              ? `<button type="button" class="pill-btn stop" data-action="stop" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Stop'}</button>`
+              : `<button type="button" class="pill-btn ring" data-action="ring" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Bunyikan'}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDevices() {
+      updateFilterUI();
+      updateStopAllBanner();
+
+      const container = document.getElementById('deviceGroupsContainer');
+      const empty = document.getElementById('emptyState');
+      const q = state.search.trim().toLowerCase();
+
+      const filtered = state.devices.filter((dev) => {
+        if (state.filter !== 'all' && dev.os !== state.filter) return false;
+        if (q) {
+          const hay = `${dev.name} ${dev.id} ${dev.os} ${dev.local_ip || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        empty.classList.add('visible');
+        return;
+      }
+      empty.classList.remove('visible');
+
+      const byId = Object.fromEntries(filtered.map((d) => [d.id, d]));
+      const primaryDevices = PRIMARY_GROUP_IDS.map((id) => byId[id]).filter(Boolean);
+      const secondaryOrdered = SECONDARY_GROUP_IDS.map((id) => byId[id]).filter(Boolean);
+      const knownSet = new Set([...PRIMARY_GROUP_IDS, ...SECONDARY_GROUP_IDS]);
+      const extraDevices = filtered.filter((d) => !knownSet.has(d.id));
+      const otherDevices = [...secondaryOrdered, ...extraDevices];
+
+      let html = '';
+      if (primaryDevices.length > 0) {
+        html += `
+          <section class="group-section">
+            <div class="group-header">Perangkat Utama Toko</div>
+            <div class="grouped-card">
+              ${primaryDevices.map(renderDeviceRow).join('')}
+            </div>
+          </section>
+        `;
+      }
+      if (otherDevices.length > 0) {
+        html += `
+          <section class="group-section">
+            <div class="group-header">Perangkat Lain</div>
+            <div class="grouped-card">
+              ${otherDevices.map(renderDeviceRow).join('')}
+            </div>
+          </section>
+        `;
+      }
+      container.innerHTML = html;
+
+      if (state.activeDeviceId) {
+        renderDeviceSheetBody();
+      }
+    }
+
+    function mergeDeviceUpdate(updatedDevice) {
+      if (!updatedDevice || !updatedDevice.id) return;
+      const idx = state.devices.findIndex((d) => d.id === updatedDevice.id);
+      if (idx >= 0) {
+        const existing = state.devices[idx];
+        const next = { ...existing, ...updatedDevice };
+        if (!updatedDevice.bark_key && existing.bark_key) {
+          next.bark_key = existing.bark_key;
+        }
+        state.devices[idx] = next;
+      } else {
+        state.devices.push(updatedDevice);
+      }
+      saveDevicesCache();
+      renderDevices();
+    }
+
+    /* Bottom Sheet Helpers */
+    function openBackdrop(id) {
+      document.getElementById(id).classList.add('open');
+      document.body.classList.add('sheet-open');
+    }
+
+    function closeAllSheets() {
+      document.querySelectorAll('.sheet-backdrop').forEach((el) => el.classList.remove('open'));
+      document.body.classList.remove('sheet-open');
+      state.activeDeviceId = null;
+      state.clipboardSheetOpen = false;
+    }
+
+    function openDeviceSheet(deviceId) {
+      const dev = state.devices.find((d) => d.id === deviceId);
+      if (!dev) return;
+      state.activeDeviceId = deviceId;
+      renderDeviceSheetBody();
+      openBackdrop('deviceSheetBackdrop');
+    }
+
+    function renderDeviceSheetBody() {
+      const dev = state.devices.find((d) => d.id === state.activeDeviceId);
+      if (!dev) return;
+
+      const online = isDeviceOnline(dev);
+      const isIos = dev.os === 'ios';
+      const busy = state.busyIds.has(dev.id);
+      const mode = dev.mode || 'siren';
+      const gender = dev.voice_gender || 'female';
+      const iosMethod = dev.ios_method || 'auto';
+      const ttsText = dev.tts_text || `Halo, ${dev.name} ada di sebelah sini!`;
+      const batPct = (dev.battery !== null && dev.battery !== undefined) ? Math.round(Number(dev.battery)) : null;
+      const smartBat = getSmartBatteryLabel(batPct, Boolean(dev.is_charging));
+      const net = getNetworkInfo(dev, online);
+
+      const avatar = document.getElementById('sheetDeviceAvatar');
+      avatar.className = `device-avatar ${isIos ? 'ios' : 'android'}`;
+      avatar.innerHTML = renderDeviceSilhouette(dev, 22);
+      document.getElementById('sheetDeviceName').textContent = dev.name;
+      document.getElementById('sheetDeviceSubtitle').textContent = `${isIos ? 'iOS' : 'Android'} • ${online ? 'Online' : 'Offline'}`;
+
+      const batText = batPct !== null
+        ? `${batPct}%${dev.is_charging ? ' (Mengisi)' : ''}${smartBat ? ` • ${smartBat.text}` : ''}`
+        : 'Belum tersedia';
+
+      const netText = net
+        ? `${net.label}${dev.local_ip ? ` (${dev.local_ip})` : ''}`
+        : (dev.local_ip || 'Tidak diketahui');
+
+      const body = document.getElementById('deviceSheetBody');
+      body.innerHTML = `
+        <button type="button" id="sheetPrimaryActionBtn" class="primary-cta ${dev.is_ringing ? 'stop' : ''}" ${busy ? 'disabled' : ''}>
+          ${dev.is_ringing
+            ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.2" /></svg><span>${busy ? 'Menghentikan...' : 'Hentikan Suara'}</span>`
+            : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg><span>${busy ? 'Mengirim...' : 'Putar Suara'}</span>`
+          }
+        </button>
+
+        <div class="sheet-card">
+          <div class="sheet-kv-row">
+            <span class="sheet-kv-label">Status</span>
+            <span class="sheet-kv-val" style="color:${dev.is_ringing ? 'var(--red)' : (online ? '#1B7F37' : 'var(--text-secondary)')}">
+              ${dev.is_ringing ? 'Sedang Berbunyi' : (online ? 'Online' : 'Offline')}
+            </span>
+          </div>
+          <div class="sheet-kv-row">
+            <span class="sheet-kv-label">Baterai</span>
+            <span class="sheet-kv-val tabular">${escapeHtml(batText)}</span>
+          </div>
+          <div class="sheet-kv-row">
+            <span class="sheet-kv-label">Jaringan / IP</span>
+            <span class="sheet-kv-val tabular">${escapeHtml(netText)}</span>
+          </div>
+          <div class="sheet-kv-row">
+            <span class="sheet-kv-label">Terakhir Aktif</span>
+            <span class="sheet-kv-val tabular">${escapeHtml(formatRelativeTime(dev.last_seen))}${dev.last_seen ? ` (${escapeHtml(formatExactClock(dev.last_seen))})` : ''}</span>
+          </div>
+        </div>
+
+        <div class="sheet-card">
+          <div class="sheet-field-group">
+            <span class="field-label">Mode Panggilan</span>
+            <div class="segmented-control cols-2">
+              <button type="button" class="seg-btn ${mode === 'siren' ? 'active' : ''}" data-pref-mode="siren">Sirine</button>
+              <button type="button" class="seg-btn ${mode === 'tts' ? 'active' : ''}" data-pref-mode="tts">Panggil Suara (TTS)</button>
+            </div>
+          </div>
+
+          <div class="sheet-field-group">
+            <span class="field-label">Suara TTS</span>
+            <div class="segmented-control cols-2">
+              <button type="button" class="seg-btn ${gender === 'female' ? 'active' : ''}" data-pref-gender="female">Wanita</button>
+              <button type="button" class="seg-btn ${gender === 'male' ? 'active' : ''}" data-pref-gender="male">Pria</button>
+            </div>
+          </div>
+
+          <div class="sheet-field-group">
+            <label class="field-label" for="sheetTtsInput">Teks Panggilan Custom</label>
+            <div class="inline-input-row">
+              <input id="sheetTtsInput" class="ios-input" type="text" value="${escapeHtml(ttsText)}" placeholder="Halo, ${escapeHtml(dev.name)} ada di sebelah sini!" />
+              <button type="button" id="btnSaveTtsText" class="small-save-btn">Simpan</button>
+            </div>
+          </div>
+
+          ${!isIos ? `
+            <label class="switch-row">
+              <span>Kedipkan Senter</span>
+              <span class="ios-switch">
+                <input id="sheetFlashToggle" type="checkbox" ${dev.flash !== false ? 'checked' : ''} />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+          ` : `
+            <div class="sheet-field-group">
+              <span class="field-label">Jalur Pemicu iPhone</span>
+              <div class="segmented-control">
+                <button type="button" class="seg-btn ${iosMethod === 'auto' ? 'active' : ''}" data-pref-ios="auto">Auto</button>
+                <button type="button" class="seg-btn ${iosMethod === 'findmy' ? 'active' : ''}" data-pref-ios="findmy">Find My</button>
+                <button type="button" class="seg-btn ${iosMethod === 'bark' ? 'active' : ''}" data-pref-ios="bark">Bark</button>
+              </div>
+              <p class="helper-note">Jalur Find My memerlukan server laptop menyala, sedangkan Bark Critical aktif 24 jam dari mana saja.</p>
+            </div>
+
+            <div class="sheet-field-group">
+              <label class="field-label" for="sheetBarkInput">Bark Key iPhone</label>
+              <div class="inline-input-row">
+                <input id="sheetBarkInput" class="ios-input mono" type="text" value="${escapeHtml(dev.bark_key || '')}" placeholder="Tempel Bark Key..." autocomplete="off" />
+                <button type="button" id="btnSaveBarkKey" class="small-save-btn">Simpan</button>
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById('sheetPrimaryActionBtn').addEventListener('click', () => {
+        if (dev.is_ringing) {
+          stopDevice(dev.id);
+        } else {
+          ringDevice(dev.id);
+        }
+      });
+
+      body.querySelectorAll('[data-pref-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => updatePref(dev.id, { mode: btn.dataset.prefMode }));
+      });
+
+      body.querySelectorAll('[data-pref-gender]').forEach((btn) => {
+        btn.addEventListener('click', () => updatePref(dev.id, { voice_gender: btn.dataset.prefGender }));
+      });
+
+      document.getElementById('btnSaveTtsText').addEventListener('click', () => {
+        const val = document.getElementById('sheetTtsInput').value.trim();
+        updatePref(dev.id, { tts_text: val || `Halo, ${dev.name} ada di sebelah sini!` });
+        showToast('Teks panggilan disimpan.', 'success');
+      });
+
+      const flashToggle = document.getElementById('sheetFlashToggle');
+      if (flashToggle) {
+        flashToggle.addEventListener('change', () => updatePref(dev.id, { flash: flashToggle.checked }));
+      }
+
+      body.querySelectorAll('[data-pref-ios]').forEach((btn) => {
+        btn.addEventListener('click', () => updatePref(dev.id, { ios_method: btn.dataset.prefIos }));
+      });
+
+      const saveBarkBtn = document.getElementById('btnSaveBarkKey');
+      if (saveBarkBtn) {
+        saveBarkBtn.addEventListener('click', () => {
+          const val = document.getElementById('sheetBarkInput').value.trim();
+          updateDeviceConfig(dev.id, { bark_key: val });
+        });
+      }
+    }
+
+    async function updatePref(deviceId, patch) {
+      const dev = state.devices.find((d) => d.id === deviceId);
+      if (!dev) return;
+      Object.assign(dev, patch);
+      saveDevicesCache();
+      renderDevices();
+
+      if (!isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect) {
+        try {
+          const resp = await fetch(`${getApiBase()}/api/devices/${encodeURIComponent(deviceId)}/preferences`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.device) mergeDeviceUpdate(data.device);
+          }
+        } catch (_) {}
+      }
+    }
+
+    async function updateDeviceConfig(deviceId, patch) {
+      const dev = state.devices.find((d) => d.id === deviceId);
+      if (!dev) return;
+      Object.assign(dev, patch);
+      saveDevicesCache();
+      renderDevices();
+
+      if (!isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect) {
+        try {
+          const resp = await fetch(`${getApiBase()}/api/devices/${encodeURIComponent(deviceId)}/config`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data.device) mergeDeviceUpdate(data.device);
+            showToast(`Konfigurasi ${dev.name} disimpan.`, 'success');
+            return;
+          }
+        } catch (_) {}
+      }
+      showToast(`Bark Key ${dev.name} disimpan di perangkat ini.`, 'success');
+    }
+
+    /* Supabase Broadcast & Bark Helpers */
+    async function sendSupabaseRestBroadcast(eventName, payload) {
+      const cfg = loadClientSettings();
+      if (!hasDirectCredentials(cfg)) {
+        throw new Error('Kredensial Cloud belum lengkap di Pengaturan.');
+      }
+      const base = cfg.supabaseUrl.trim().replace(/\/+$/, '');
+      const url = `${base}/realtime/v1/api/broadcast`;
+      const enriched = {
+        ...payload,
+        secret: cfg.bridgeSecret.trim(),
+        source: 'pwa-cloud',
+        timestamp: payload.timestamp || new Date().toISOString()
+      };
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'apikey': cfg.supabaseAnonKey.trim(),
+          'Authorization': `Bearer ${cfg.supabaseAnonKey.trim()}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              topic: 'violincell-device-finder',
+              event: eventName,
+              payload: enriched
+            }
+          ]
+        })
+      });
+      if (!resp.ok) {
+        const text = await resp.text();
+        throw new Error(`Supabase REST ${resp.status}: ${text.slice(0, 100)}`);
+      }
+    }
+
+    async function sendBroadcastEvent(eventName, payload) {
+      const cfg = loadClientSettings();
+      const enriched = {
+        ...payload,
+        secret: cfg.bridgeSecret.trim(),
+        source: 'pwa-cloud',
+        timestamp: payload.timestamp || new Date().toISOString()
+      };
+      if (state.ws && state.ws.readyState === WebSocket.OPEN && state.wsConnected) {
+        try {
+          state.ws.send(JSON.stringify({
+            topic: 'realtime:violincell-device-finder',
+            event: 'broadcast',
+            payload: {
+              type: 'broadcast',
+              event: eventName,
+              payload: enriched
+            },
+            ref: String(Date.now())
+          }));
+          return 'websocket';
+        } catch (_) {}
+      }
+      await sendSupabaseRestBroadcast(eventName, payload);
+      return 'rest';
+    }
+
+    async function sendCloudBarkCritical(dev, ttsText) {
+      const barkKey = String(dev.bark_key || '').trim();
+      if (!barkKey) {
+        throw new Error(`Bark Key untuk ${dev.name} belum diisi.`);
+      }
+      const barkUrl = (barkKey.startsWith('http://') || barkKey.startsWith('https://'))
+        ? barkKey
+        : `https://api.day.app/${barkKey.replace(/^\/+/, '')}`;
+
+      const payload = {
+        title: `Cari HP: ${dev.name}`,
+        body: ttsText,
+        level: 'critical',
+        volume: 10,
+        call: '1',
+        sound: 'alarm',
+        group: 'MyDeviceFinder'
+      };
+
+      try {
+        const resp = await fetch(barkUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!resp.ok) {
+          throw new Error(`Bark HTTP ${resp.status}`);
+        }
+        return 'Bark Critical';
+      } catch (_) {
+        const formBody = new URLSearchParams({
+          title: payload.title,
+          body: payload.body,
+          level: 'critical',
+          volume: '10',
+          call: '1',
+          sound: 'alarm',
+          group: 'MyDeviceFinder'
+        });
+        await fetch(barkUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          body: formBody
+        });
+        return 'Bark Critical';
+      }
+    }
+
+    async function ringDevice(deviceId) {
+      const dev = state.devices.find((d) => d.id === deviceId);
+      if (!dev) return;
+
+      const ttsText = (dev.tts_text || '').trim() || `Halo, ${dev.name} ada di sebelah sini!`;
+      const payload = {
+        device_id: dev.id,
+        mode: dev.mode || 'siren',
+        tts_text: ttsText,
+        voice_gender: dev.voice_gender || 'female',
+        flash: dev.flash !== false,
+        ios_method: dev.ios_method || 'auto'
+      };
+
+      state.busyIds.add(deviceId);
+      renderDevices();
+
+      const cfg = loadClientSettings();
+      let useCloud = isCloudHttpsMode() || cfg.forceDirect || !state.serverOnline;
+
+      if (!useCloud) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const resp = await fetch(`${getApiBase()}/api/ring`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          const data = await resp.json();
+          if (data.device) mergeDeviceUpdate(data.device);
+          showToast(data.message || `Perintah dikirim ke ${dev.name}.`, data.ok ? 'success' : 'error');
+          state.serverOnline = true;
+          updateConnectionUI();
+          state.busyIds.delete(deviceId);
+          renderDevices();
+          return;
+        } catch (err) {
+          state.serverOnline = false;
+          updateConnectionUI();
+          if (hasDirectCredentials(cfg)) {
+            useCloud = true;
+          } else {
+            showToast(`Server tidak terjangkau: ${err.message}`, 'error');
+          }
+        }
+      }
+
+      if (useCloud) {
+        try {
+          if (dev.os === 'ios') {
+            await sendCloudBarkCritical(dev, ttsText);
+            if (hasDirectCredentials(cfg)) {
+              sendSupabaseRestBroadcast('finder_ring', { ...payload, device_name: dev.name, os: 'ios' }).catch(() => {});
+            }
+            dev.is_ringing = true;
+            saveDevicesCache();
+            showToast(`Bark Critical dikirim ke ${dev.name}.`, 'success');
+          } else {
+            await sendSupabaseRestBroadcast('finder_ring', {
+              ...payload,
+              device_name: dev.name,
+              os: dev.os
+            });
+            dev.is_ringing = true;
+            saveDevicesCache();
+            showToast(`Sinyal Cloud dikirim ke ${dev.name}.`, 'success');
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      }
+
+      state.busyIds.delete(deviceId);
+      renderDevices();
+    }
+
+    async function stopDevice(deviceId, silentToast = false) {
+      const dev = state.devices.find((d) => d.id === deviceId);
+      if (!dev) return;
+
+      state.busyIds.add(deviceId);
+      renderDevices();
+
+      const cfg = loadClientSettings();
+      let useCloud = isCloudHttpsMode() || cfg.forceDirect || !state.serverOnline;
+
+      if (!useCloud) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const resp = await fetch(`${getApiBase()}/api/stop`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ device_id: deviceId }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          const data = await resp.json();
+          if (data.device) mergeDeviceUpdate(data.device);
+          if (!silentToast) showToast(data.message || `Alarm ${dev.name} dihentikan.`, 'info');
+          state.serverOnline = true;
+          updateConnectionUI();
+          state.busyIds.delete(deviceId);
+          renderDevices();
+          return;
+        } catch (err) {
+          state.serverOnline = false;
+          updateConnectionUI();
+          if (hasDirectCredentials(cfg)) {
+            useCloud = true;
+          } else if (!silentToast) {
+            showToast(`Gagal menghentikan: ${err.message}`, 'error');
+          }
+        }
+      }
+
+      if (useCloud) {
+        try {
+          if (hasDirectCredentials(cfg)) {
+            await sendSupabaseRestBroadcast('finder_stop', {
+              device_id: dev.id,
+              device_name: dev.name,
+              os: dev.os
+            });
+          }
+          dev.is_ringing = false;
+          saveDevicesCache();
+          if (!silentToast) showToast(`Perintah hentikan dikirim ke ${dev.name}.`, 'info');
+        } catch (err) {
+          if (!silentToast) showToast(err.message, 'error');
+        }
+      }
+
+      state.busyIds.delete(deviceId);
+      renderDevices();
+    }
+
+    async function stopAllRingingDevices() {
+      const ringing = state.devices.filter((d) => Boolean(d.is_ringing));
+      if (ringing.length === 0 || state.stoppingAll) return;
+      state.stoppingAll = true;
+      updateStopAllBanner();
+      try {
+        await Promise.allSettled(ringing.map((d) => stopDevice(d.id, true)));
+        showToast(`Semua alarm (${ringing.length}) dihentikan.`, 'success');
+      } finally {
+        state.stoppingAll = false;
+        renderDevices();
+      }
+    }
+
+    /* Shared Clipboard */
+    function updateClipboardUnreadUI() {
+      const dot = document.getElementById('clipboardUnreadDot');
+      dot.classList.toggle('visible', state.clipboardUnread);
+    }
+
+    function receiveClipboardClip(clip, fromSelf = false) {
+      if (!clip || !clip.text) return;
+      const id = String(clip.id || `${clip.timestamp || ''}_${clip.text.slice(0, 24)}`);
+      const normalized = {
+        id,
+        text: String(clip.text),
+        sender: String(clip.sender || 'Perangkat'),
+        timestamp: clip.timestamp || new Date().toISOString()
+      };
+      const exists = state.clips.some((c) => c.id === normalized.id);
+      if (exists) return;
+
+      state.clips = [normalized, ...state.clips].slice(0, 10);
+      saveClips();
+      if (!fromSelf && !state.clipboardSheetOpen) {
+        state.clipboardUnread = true;
+        updateClipboardUnreadUI();
+      }
+      renderClipboardHistory();
+    }
+
+    async function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (_) {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (_) {}
+      ta.remove();
+      return ok;
+    }
+
+    function renderClipboardHistory() {
+      const list = document.getElementById('clipboardHistoryList');
+      if (state.clips.length === 0) {
+        list.innerHTML = `<div style="padding:20px 14px;text-align:center;font-size:13px;color:var(--text-secondary);">Belum ada klip tersimpan.</div>`;
+        return;
+      }
+      list.innerHTML = state.clips.map((clip) => `
+        <div class="clip-item" data-clip-id="${escapeHtml(clip.id)}">
+          <p class="clip-text">${escapeHtml(clip.text)}</p>
+          <div class="clip-meta">
+            <span class="clip-sender tabular">${escapeHtml(clip.sender)} • ${escapeHtml(formatRelativeTime(clip.timestamp))}</span>
+            <div class="clip-actions">
+              <button type="button" class="mini-btn copy" data-clip-copy="${escapeHtml(clip.id)}">Salin</button>
+              <button type="button" class="mini-btn del" data-clip-del="${escapeHtml(clip.id)}">Hapus</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('[data-clip-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const item = state.clips.find((c) => c.id === btn.dataset.clipCopy);
+          if (!item) return;
+          const ok = await copyTextToClipboard(item.text);
+          showToast(ok ? 'Teks disalin ke papan klip.' : 'Gagal menyalin teks.', ok ? 'success' : 'error');
+        });
+      });
+
+      list.querySelectorAll('[data-clip-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.clips = state.clips.filter((c) => c.id !== btn.dataset.clipDel);
+          saveClips();
+          renderClipboardHistory();
+        });
+      });
+    }
+
+    async function sendClipboardText() {
+      const input = document.getElementById('clipboardInput');
+      const text = input.value.trim();
+      if (!text) {
+        showToast('Isi teks terlebih dahulu.', 'error');
+        return;
+      }
+
+      const senderLabel = isCloudHttpsMode() ? 'Web Cloud' : 'Web Lokal';
+      const clip = {
+        id: `clip_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        text,
+        sender: senderLabel,
+        timestamp: new Date().toISOString()
+      };
+
+      const cfg = loadClientSettings();
+      let sent = false;
+
+      if (!isCloudHttpsMode() && state.serverOnline && !cfg.forceDirect) {
+        try {
+          const resp = await fetch(`${getApiBase()}/api/clipboard`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(clip)
+          });
+          if (resp.ok) sent = true;
+        } catch (_) {}
+      }
+
+      if (!sent) {
+        if (!hasDirectCredentials(cfg)) {
+          showToast('Kredensial Cloud belum diisi di Pengaturan.', 'error');
+          return;
+        }
+        try {
+          await sendBroadcastEvent('shared_clipboard', clip);
+          sent = true;
+        } catch (err) {
+          showToast(err.message, 'error');
+          return;
+        }
+      }
+
+      if (sent) {
+        receiveClipboardClip(clip, true);
+        input.value = '';
+        showToast('Klip dikirim ke semua perangkat.', 'success');
+      }
+    }
+
+    /* Server LAN & Realtime WebSocket Sync */
+    async function syncClientConfigIfEmpty() {
+      if (isCloudHttpsMode()) return false;
+      const currentCfg = loadClientSettings();
+      if (state.clientConfigSyncing) return false;
+
+      state.clientConfigSyncing = true;
+      let timer = null;
+      try {
+        const controller = new AbortController();
+        timer = setTimeout(() => controller.abort(), 2500);
+        const resp = await fetch(`${getApiBase()}/api/client-config`, {
+          cache: 'no-store',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        timer = null;
+        if (!resp.ok) return false;
+
+        const data = await resp.json();
+        const rawUrl = String(data.SUPABASE_URL ?? '').trim();
+        const rawKey = String(data.SUPABASE_ANON_KEY ?? '').trim();
+        const rawSecret = String(data.BRIDGE_SECRET ?? '').trim();
+
+        const supabaseUrl = (rawUrl && !rawUrl.includes('your-project-ref')) ? rawUrl : '';
+        const supabaseAnonKey = (rawKey && !rawKey.includes('your-supabase-anon-key')) ? rawKey : '';
+        const bridgeSecret = (rawSecret && rawSecret !== 'change-this-to-a-strong-shared-secret') ? rawSecret : '';
+
+        if (!hasDirectCredentials(currentCfg) && supabaseUrl && supabaseAnonKey && bridgeSecret) {
+          saveClientSettings({
+            ...currentCfg,
+            supabaseUrl: currentCfg.supabaseUrl || supabaseUrl,
+            supabaseAnonKey: currentCfg.supabaseAnonKey || supabaseAnonKey,
+            bridgeSecret: currentCfg.bridgeSecret || bridgeSecret
+          });
+          updateConnectionUI();
+        }
+
+        if (data.bark_keys && typeof data.bark_keys === 'object') {
+          let updatedBark = false;
+          state.devices.forEach((d) => {
+            const k = data.bark_keys[d.id];
+            if (k && d.bark_key !== k) {
+              d.bark_key = k;
+              updatedBark = true;
+            }
+          });
+          if (updatedBark) saveDevicesCache();
+        }
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        if (timer) clearTimeout(timer);
+        state.clientConfigSyncing = false;
+      }
+    }
+
+    async function fetchServerStatusAndDevices() {
+      const cfg = loadClientSettings();
+      if (isCloudHttpsMode() || cfg.forceDirect) {
+        state.serverOnline = false;
+        disconnectSSE();
+        updateConnectionUI();
+        startDirectSupabaseListener();
+        return;
+      }
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        const [healthResp, devResp] = await Promise.all([
+          fetch(`${getApiBase()}/api/health`, { signal: controller.signal }),
+          fetch(`${getApiBase()}/api/devices`, { signal: controller.signal })
+        ]);
+        clearTimeout(timer);
+
+        if (!healthResp.ok || !devResp.ok) throw new Error('HTTP error');
+
+        const health = await healthResp.json();
+        const devData = await devResp.json();
+        state.serverOnline = true;
+        state.supabaseConnected = Boolean(health.supabase && health.supabase.connected);
+        if (Array.isArray(devData.devices) && devData.devices.length > 0) {
+          const prevBark = Object.fromEntries(state.devices.map((d) => [d.id, d.bark_key]));
+          state.devices = devData.devices.map((d) => ({
+            ...d,
+            bark_key: d.bark_key || prevBark[d.id] || ''
+          }));
+          saveDevicesCache();
+        }
+        stopDirectSupabaseListener();
+        connectSSE();
+        syncClientConfigIfEmpty();
+      } catch (_) {
+        state.serverOnline = false;
+        state.supabaseConnected = false;
+        disconnectSSE();
+        if (hasDirectCredentials(cfg)) {
+          startDirectSupabaseListener();
+        }
+      }
+      updateConnectionUI();
+      renderDevices();
+    }
+
+    function connectSSE() {
+      if (state.sse || isCloudHttpsMode()) return;
+      try {
+        const es = new EventSource(`${getApiBase()}/api/events`);
+        es.addEventListener('snapshot', (ev) => {
+          const data = JSON.parse(ev.data);
+          if (Array.isArray(data.devices)) {
+            state.devices = data.devices;
+            saveDevicesCache();
+          }
+          if (data.supabase) {
+            state.supabaseConnected = Boolean(data.supabase.connected);
+          }
+          state.serverOnline = true;
+          updateConnectionUI();
+          renderDevices();
+        });
+        es.addEventListener('device_update', (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data.device) mergeDeviceUpdate(data.device);
+        });
+        es.addEventListener('realtime_status', (ev) => {
+          const data = JSON.parse(ev.data);
+          state.supabaseConnected = Boolean(data.connected);
+          updateConnectionUI();
+        });
+        es.addEventListener('shared_clipboard', (ev) => {
+          const data = JSON.parse(ev.data);
+          receiveClipboardClip(data, false);
+        });
+        es.onerror = () => {
+          disconnectSSE();
+          state.serverOnline = false;
+          updateConnectionUI();
+          if (hasDirectCredentials()) {
+            startDirectSupabaseListener();
+          }
+        };
+        state.sse = es;
+      } catch (_) {}
+    }
+
+    function disconnectSSE() {
+      if (state.sse) {
+        state.sse.close();
+        state.sse = null;
+      }
+    }
+
+    function stopDirectSupabaseListener() {
+      state.wsStopping = true;
+      if (state.wsReconnectTimer) {
+        clearTimeout(state.wsReconnectTimer);
+        state.wsReconnectTimer = null;
+      }
+      if (state.wsHeartbeatTimer) {
+        clearInterval(state.wsHeartbeatTimer);
+        state.wsHeartbeatTimer = null;
+      }
+      if (state.ws) {
+        try { state.ws.close(); } catch (_) {}
+        state.ws = null;
+      }
+      state.wsConnected = false;
+      updateConnectionUI();
+    }
+
+    function scheduleWsReconnect() {
+      if (state.wsStopping || state.wsReconnectTimer) return;
+      const cfg = loadClientSettings();
+      if (!hasDirectCredentials(cfg)) return;
+      if (!isCloudHttpsMode() && state.serverOnline && !cfg.forceDirect) return;
+
+      const delays = [2000, 5000, 10000, 20000, 30000];
+      const delay = delays[Math.min(state.wsReconnectAttempt, delays.length - 1)];
+      state.wsReconnectAttempt += 1;
+      state.wsReconnectTimer = setTimeout(() => {
+        state.wsReconnectTimer = null;
+        startDirectSupabaseListener();
+      }, delay);
+    }
+
+    function startDirectSupabaseListener() {
+      const cfg = loadClientSettings();
+      if (!hasDirectCredentials(cfg)) return;
+      if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+        return;
+      }
+
+      state.wsStopping = false;
+      try {
+        const base = cfg.supabaseUrl.trim().replace(/\/+$/, '');
+        const wsBase = base.startsWith('https://')
+          ? 'wss://' + base.slice(8)
+          : base.startsWith('http://')
+            ? 'ws://' + base.slice(7)
+            : 'wss://' + base;
+        const wsUrl = `${wsBase}/realtime/v1/websocket?apikey=${encodeURIComponent(cfg.supabaseAnonKey.trim())}&vsn=1.0.0`;
+        const ws = new WebSocket(wsUrl);
+        let ref = 1;
+
+        ws.onopen = () => {
+          state.wsConnected = true;
+          state.wsReconnectAttempt = 0;
+          updateConnectionUI();
+
+          ['realtime:violincell-device-finder', 'realtime:realtime:violincell-device-finder'].forEach((topic) => {
+            ws.send(JSON.stringify({
+              topic,
+              event: 'phx_join',
+              payload: { config: { broadcast: { ack: false, self: false } } },
+              ref: String(ref++)
+            }));
+          });
+
+          if (state.wsHeartbeatTimer) clearInterval(state.wsHeartbeatTimer);
+          state.wsHeartbeatTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({
+                topic: 'phoenix',
+                event: 'heartbeat',
+                payload: {},
+                ref: String(ref++)
+              }));
+            }
+          }, 25000);
+        };
+
+        ws.onmessage = (evt) => {
+          try {
+            const frame = JSON.parse(evt.data);
+            if (frame.event !== 'broadcast' || !frame.payload) return;
+            const innerEvent = frame.payload.event;
+            const innerPayload = frame.payload.payload;
+            if (!innerPayload || innerPayload.secret !== cfg.bridgeSecret.trim()) return;
+
+            if (innerEvent === 'shared_clipboard') {
+              receiveClipboardClip(innerPayload, false);
+              return;
+            }
+
+            const dev = state.devices.find((d) => d.id === innerPayload.device_id);
+            if (!dev) return;
+
+            if (innerEvent === 'device_heartbeat') {
+              if (innerPayload.battery !== undefined && innerPayload.battery !== null) {
+                dev.battery = Math.max(0, Math.min(100, Math.round(Number(innerPayload.battery))));
+              }
+              if (innerPayload.is_charging !== undefined) dev.is_charging = Boolean(innerPayload.is_charging);
+              if (innerPayload.local_ip) dev.local_ip = String(innerPayload.local_ip).trim();
+              if (innerPayload.is_ringing !== undefined) dev.is_ringing = Boolean(innerPayload.is_ringing);
+              dev.last_seen = innerPayload.timestamp || new Date().toISOString();
+              dev.online = true;
+              saveDevicesCache();
+              renderDevices();
+            } else if (innerEvent === 'finder_stopped') {
+              dev.is_ringing = false;
+              if (innerPayload.battery !== undefined && innerPayload.battery !== null) {
+                dev.battery = Math.max(0, Math.min(100, Math.round(Number(innerPayload.battery))));
+              }
+              dev.last_seen = innerPayload.timestamp || new Date().toISOString();
+              saveDevicesCache();
+              renderDevices();
+            } else if (innerEvent === 'finder_stop') {
+              dev.is_ringing = false;
+              saveDevicesCache();
+              renderDevices();
+            } else if (innerEvent === 'finder_ring') {
+              dev.is_ringing = true;
+              saveDevicesCache();
+              renderDevices();
+            }
+          } catch (_) {}
+        };
+
+        ws.onerror = () => {
+          state.wsConnected = false;
+          updateConnectionUI();
+        };
+
+        ws.onclose = () => {
+          if (state.wsHeartbeatTimer) {
+            clearInterval(state.wsHeartbeatTimer);
+            state.wsHeartbeatTimer = null;
+          }
+          state.ws = null;
+          state.wsConnected = false;
+          updateConnectionUI();
+          scheduleWsReconnect();
+        };
+
+        state.ws = ws;
+      } catch (_) {
+        state.wsConnected = false;
+        updateConnectionUI();
+        scheduleWsReconnect();
+      }
+    }
+
+    /* Setup Code Encode / Decode (UTF-8 Safe Base64 & JSON) */
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => { bin += String.fromCharCode(b); });
+      return btoa(bin);
+    }
+
+    function decodeBase64Utf8(b64) {
+      const clean = b64.trim().replace(/\s+/g, '');
+      const bin = atob(clean);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function copySetupCodeForOnline() {
+      try {
+        const resp = await fetch(`${getApiBase()}/api/client-config`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('Gagal membaca konfigurasi dari server lokal.');
+        const data = await resp.json();
+        const payload = {
+          url: String(data.SUPABASE_URL || '').trim(),
+          key: String(data.SUPABASE_ANON_KEY || '').trim(),
+          secret: String(data.BRIDGE_SECRET || '').trim(),
+          bark_keys: data.bark_keys || {}
+        };
+        if (!payload.url || !payload.key || !payload.secret) {
+          throw new Error('Kredensial Supabase di server .env belum lengkap.');
+        }
+        const encoded = encodeBase64Utf8(JSON.stringify(payload));
+        const ok = await copyTextToClipboard(encoded);
+        if (ok) {
+          showToast('Kode Setup disalin ke papan klip.', 'success');
+        } else {
+          document.getElementById('setupCodePaste').value = encoded;
+          showToast('Kode Setup ditampilkan di kolom bawah. Salin manual.', 'info');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function applySetupCodeFromText() {
+      const raw = document.getElementById('setupCodePaste').value.trim();
+      if (!raw) {
+        showToast('Tempel Kode Setup terlebih dahulu.', 'error');
+        return;
+      }
+      let parsed = null;
+      try {
+        if (raw.startsWith('{')) {
+          parsed = JSON.parse(raw);
+        } else {
+          parsed = JSON.parse(decodeBase64Utf8(raw));
+        }
+      } catch (_) {
+        showToast('Format Kode Setup tidak valid.', 'error');
+        return;
+      }
+
+      const url = String(parsed.url || parsed.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      const key = String(parsed.key || parsed.SUPABASE_ANON_KEY || '').trim();
+      const secret = String(parsed.secret || parsed.BRIDGE_SECRET || '').trim();
+      if (!url || !key || !secret) {
+        showToast('Kode Setup tidak berisi url, key, dan secret lengkap.', 'error');
+        return;
+      }
+
+      const prev = loadClientSettings();
+      const next = { ...prev, supabaseUrl: url, supabaseAnonKey: key, bridgeSecret: secret };
+      saveClientSettings(next);
+
+      if (parsed.bark_keys && typeof parsed.bark_keys === 'object') {
+        state.devices.forEach((d) => {
+          if (parsed.bark_keys[d.id]) {
+            d.bark_key = String(parsed.bark_keys[d.id]).trim();
+          }
+        });
+        saveDevicesCache();
+      }
+
+      document.getElementById('cfgSupabaseUrl').value = url;
+      document.getElementById('cfgSupabaseAnonKey').value = key;
+      document.getElementById('cfgBridgeSecret').value = secret;
+      document.getElementById('setupCodePaste').value = '';
+
+      stopDirectSupabaseListener();
+      closeAllSheets();
+      renderDevices();
+      fetchServerStatusAndDevices();
+      showToast('Kode Setup berhasil diterapkan.', 'success');
+    }
+
+    function openSettingsSheet() {
+      const cfg = loadClientSettings();
+      const cloudOnly = isCloudHttpsMode();
+
+      document.getElementById('cfgServerUrl').value = cfg.serverUrl || '';
+      document.getElementById('cfgSupabaseUrl').value = cfg.supabaseUrl || '';
+      document.getElementById('cfgSupabaseAnonKey').value = cfg.supabaseAnonKey || '';
+      document.getElementById('cfgBridgeSecret').value = cfg.bridgeSecret || '';
+      document.getElementById('cfgForceDirect').checked = Boolean(cfg.forceDirect);
+
+      document.getElementById('localServerFields').classList.toggle('hidden', cloudOnly);
+      document.getElementById('exportSetupBlock').classList.toggle('hidden', cloudOnly || !state.serverOnline);
+      document.getElementById('localRefreshBlock').classList.toggle('hidden', cloudOnly || !state.serverOnline);
+      document.getElementById('settingsModeLabel').textContent = cloudOnly
+        ? 'Mode Cloud HTTPS • Kredensial disimpan di perangkat ini'
+        : 'Mode Lokal & Transfer Kredensial';
+
+      openBackdrop('settingsSheetBackdrop');
+    }
+
+    function openClipboardSheet() {
+      state.clipboardUnread = false;
+      state.clipboardSheetOpen = true;
+      updateClipboardUnreadUI();
+      renderClipboardHistory();
+      openBackdrop('clipboardSheetBackdrop');
+    }
+
+    async function handleRefreshIcloud() {
+      if (isCloudHttpsMode() || !state.serverOnline) return;
+      const btn = document.getElementById('btnRefreshIcloud');
+      btn.disabled = true;
+      btn.textContent = 'Menyegarkan iCloud...';
+      try {
+        const resp = await fetch(`${getApiBase()}/api/icloud/refresh`, { method: 'POST' });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (Array.isArray(data.devices)) {
+            state.devices = data.devices;
+            saveDevicesCache();
+            renderDevices();
+          }
+          showToast(data.ok ? `iCloud diperbarui (${data.updated_count} perangkat).` : 'Daftar perangkat disegarkan.', data.ok ? 'success' : 'info');
+        }
+      } catch (_) {
+        showToast('Gagal menyegarkan iCloud.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Segarkan Status & Baterai iCloud';
+      }
+    }
+
+    function initApp() {
+      state.devices = loadDevicesCache();
+      state.clips = loadClips();
+      renderDevices();
+      updateConnectionUI();
+
+      /* Delegated clicks on device list */
+      document.getElementById('deviceGroupsContainer').addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          e.stopPropagation();
+          const id = actionBtn.dataset.id;
+          if (actionBtn.dataset.action === 'stop') {
+            stopDevice(id);
+          } else {
+            ringDevice(id);
+          }
+          return;
+        }
+        const row = e.target.closest('.device-row[data-device-id]');
+        if (row) {
+          openDeviceSheet(row.dataset.deviceId);
+        }
+      });
+
+      document.getElementById('deviceGroupsContainer').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const row = e.target.closest('.device-row[data-device-id]');
+          if (row && e.target === row) {
+            e.preventDefault();
+            openDeviceSheet(row.dataset.deviceId);
+          }
+        }
+      });
+
+      /* Filter & Search */
+      document.querySelectorAll('.seg-btn[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderDevices();
+        });
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderDevices();
+      });
+
+      document.getElementById('btnClearSearch').addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        renderDevices();
+        searchInput.focus();
+      });
+
+      /* Banners & Header Buttons */
+      document.getElementById('btnStopAll').addEventListener('click', stopAllRingingDevices);
+      document.getElementById('btnBannerSetup').addEventListener('click', openSettingsSheet);
+      document.getElementById('btnOpenSettings').addEventListener('click', openSettingsSheet);
+      document.getElementById('btnOpenClipboard').addEventListener('click', openClipboardSheet);
+
+      /* Sheet Close Handlers */
+      document.getElementById('btnCloseDeviceSheet').addEventListener('click', closeAllSheets);
+      document.getElementById('btnCloseClipboardSheet').addEventListener('click', closeAllSheets);
+      document.getElementById('btnCloseSettingsSheet').addEventListener('click', closeAllSheets);
+
+      document.querySelectorAll('.sheet-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllSheets();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllSheets();
+      });
+
+      /* Clipboard Actions */
+      document.getElementById('btnSendClipboard').addEventListener('click', sendClipboardText);
+      document.getElementById('btnClearAllClips').addEventListener('click', () => {
+        state.clips = [];
+        saveClips();
+        renderClipboardHistory();
+        showToast('Riwayat klip dibersihkan.', 'info');
+      });
+
+      /* Settings Actions */
+      document.getElementById('btnCopySetupCode').addEventListener('click', copySetupCodeForOnline);
+      document.getElementById('btnApplySetupCode').addEventListener('click', applySetupCodeFromText);
+      document.getElementById('btnRefreshIcloud').addEventListener('click', handleRefreshIcloud);
+
+      document.getElementById('settingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cfg = {
+          serverUrl: isCloudHttpsMode() ? '' : document.getElementById('cfgServerUrl').value.trim(),
+          supabaseUrl: document.getElementById('cfgSupabaseUrl').value.trim().replace(/\/+$/, ''),
+          supabaseAnonKey: document.getElementById('cfgSupabaseAnonKey').value.trim(),
+          bridgeSecret: document.getElementById('cfgBridgeSecret').value.trim(),
+          forceDirect: isCloudHttpsMode() ? false : document.getElementById('cfgForceDirect').checked
+        };
+        saveClientSettings(cfg);
+        stopDirectSupabaseListener();
+        disconnectSSE();
+        closeAllSheets();
+        showToast('Pengaturan disimpan.', 'success');
+        fetchServerStatusAndDevices();
+      });
+
+      document.getElementById('btnResetSettings').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_SETTINGS_KEY);
+        localStorage.removeItem(LEGACY_SETTINGS_KEY);
+        stopDirectSupabaseListener();
+        disconnectSSE();
+        openSettingsSheet();
+        updateConnectionUI();
+        showToast('Kredensial di browser ini dihapus.', 'info');
+      });
+
+      /* Service Worker */
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+      }
+
+      /* Reconnect & Periodic Refresh */
+      window.addEventListener('online', () => {
+        fetchServerStatusAndDevices();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          if (isCloudHttpsMode() || loadClientSettings().forceDirect || !state.serverOnline) {
+            if (!state.wsConnected && hasDirectCredentials()) {
+              startDirectSupabaseListener();
+            }
+          } else {
+            fetchServerStatusAndDevices();
+          }
+          renderDevices();
+        }
+      });
+
+      fetchServerStatusAndDevices();
+      setInterval(() => {
+        if (!isCloudHttpsMode() && !state.serverOnline && !loadClientSettings().forceDirect) {
+          fetchServerStatusAndDevices();
+        } else {
+          renderDevices();
+        }
+      }, 30000);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

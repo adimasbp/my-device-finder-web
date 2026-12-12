@@ -1,0 +1,7 @@
+.env
+.env.*
+devices_config.json
+devices_state.json
+icloud_session*
+*.log
+__pycache__/
