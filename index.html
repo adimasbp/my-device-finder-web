@@ -2,8 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F2F2F7" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Perangkat" />
@@ -83,6 +84,11 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .header-top > div:first-child {
+      min-width: 0;
+      flex: 1;
     }
 
     .eyebrow {
@@ -222,7 +228,7 @@
       background: var(--bg-fill);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
       transition: background-color 0.15s ease;
     }
@@ -309,6 +315,8 @@
     }
 
     .setup-banner-text {
+      min-width: 0;
+      flex: 1;
       font-size: 13px;
       line-height: 1.35;
       color: var(--text-primary);
@@ -357,6 +365,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
+      flex: 1;
     }
 
     .pulse-ring-dot {
@@ -671,7 +680,9 @@
     .sheet-panel {
       width: 100%;
       max-width: 600px;
-      max-height: 90dvh;
+      max-height: 88vh;
+      max-height: 88dvh;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
@@ -751,15 +762,23 @@
     }
 
     .sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
       padding: 14px 16px calc(max(24px, env(safe-area-inset-bottom)) + 8px);
       overflow-y: auto;
+      overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
+    .sheet-body > * {
+      flex-shrink: 0;
+    }
+
     .sheet-card {
+      flex-shrink: 0;
       background: #FFFFFF;
       border-radius: 16px;
       border: 0.5px solid rgba(60, 60, 67, 0.08);
@@ -780,10 +799,13 @@
     }
 
     .sheet-kv-label {
+      flex-shrink: 0;
       color: var(--text-secondary);
     }
 
     .sheet-kv-val {
+      min-width: 0;
+      overflow-wrap: anywhere;
       font-weight: 600;
       text-align: right;
       color: var(--text-primary);
@@ -813,7 +835,7 @@
       background: #F9F9FB;
       color: var(--text-primary);
       font-family: var(--font-sans);
-      font-size: 14.5px;
+      font-size: 16px;
       padding: 9px 11px;
       outline: none;
     }
@@ -835,6 +857,7 @@
     }
 
     .primary-cta {
+      flex-shrink: 0;
       width: 100%;
       height: 50px;
       border: none;
@@ -1140,6 +1163,18 @@
       <button type="button" class="banner-link-btn" id="btnBannerSetup">Atur</button>
     </div>
 
+    <!-- Install PWA Callout (Android Chrome beforeinstallprompt) -->
+    <div id="installPwaBanner" class="setup-banner">
+      <div class="setup-banner-text">
+        Pasang sebagai Aplikasi
+        <span class="setup-banner-sub">Tambahkan My Device Finder ke Layar Utama agar bisa dibuka penuh tanpa bilah browser.</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="banner-link-btn" id="btnDismissInstallBanner" style="background:var(--bg-fill);color:var(--text-secondary);">Nanti</button>
+        <button type="button" class="banner-link-btn" id="btnBannerInstallPwa">Pasang</button>
+      </div>
+    </div>
+
     <!-- Contextual Banner: Matikan Semua Alarm -->
     <div id="stopAllBanner" class="stop-all-banner">
       <div class="stop-all-info">
@@ -1309,6 +1344,14 @@
 
         <!-- Local Utilities & Reset -->
         <div class="sheet-card">
+          <div id="installPwaBlock" class="sheet-field-group hidden">
+            <button type="button" id="btnInstallPwa" class="primary-cta secondary hidden">
+              Pasang Aplikasi ke Layar Utama
+            </button>
+            <p id="installPwaHint" class="helper-note hidden">
+              Chrome Android mewajibkan HTTPS untuk tombol Install App. Buka versi online <strong>https://adimasbp.github.io/my-device-finder-web/</strong> di Chrome lalu ketuk Pasang Aplikasi.
+            </p>
+          </div>
           <div id="localRefreshBlock" class="sheet-field-group hidden">
             <button type="button" id="btnRefreshIcloud" class="primary-cta secondary">
               Segarkan Status &amp; Baterai iCloud
@@ -1367,7 +1410,9 @@
       clientConfigSyncing: false,
       clips: [],
       clipboardUnread: false,
-      clipboardSheetOpen: false
+      clipboardSheetOpen: false,
+      deferredInstallPrompt: null,
+      installBannerDismissed: false
     };
 
     function isLocalOrLanHost(hostname) {
@@ -2791,6 +2836,51 @@
       showToast('Kode Setup berhasil diterapkan.', 'success');
     }
 
+    function isStandaloneMode() {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true;
+    }
+
+    function updateInstallPwaUI() {
+      const hasPrompt = Boolean(state.deferredInstallPrompt);
+      const isNonSecureLanHttp = window.location.protocol === 'http:' &&
+        !['localhost', '127.0.0.1'].includes(window.location.hostname.toLowerCase());
+      const standalone = isStandaloneMode();
+
+      const banner = document.getElementById('installPwaBanner');
+      if (banner) {
+        banner.classList.toggle('visible', hasPrompt && !standalone && !state.installBannerDismissed);
+      }
+
+      const block = document.getElementById('installPwaBlock');
+      const btn = document.getElementById('btnInstallPwa');
+      const hint = document.getElementById('installPwaHint');
+      if (block && btn && hint) {
+        const showBtn = hasPrompt && !standalone;
+        const showHint = !standalone && isNonSecureLanHttp && !hasPrompt;
+        block.classList.toggle('hidden', !showBtn && !showHint);
+        btn.classList.toggle('hidden', !showBtn);
+        hint.classList.toggle('hidden', !showHint);
+      }
+    }
+
+    async function triggerPwaInstall() {
+      const promptEvent = state.deferredInstallPrompt;
+      if (!promptEvent) {
+        showToast('Buka di Chrome melalui link HTTPS untuk memasang aplikasi.', 'info');
+        return;
+      }
+      promptEvent.prompt();
+      try {
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('Memasang My Device Finder ke layar utama...', 'success');
+        }
+      } catch (_) {}
+      state.deferredInstallPrompt = null;
+      updateInstallPwaUI();
+    }
+
     function openSettingsSheet() {
       const cfg = loadClientSettings();
       const cloudOnly = isCloudHttpsMode();
@@ -2807,6 +2897,7 @@
       document.getElementById('settingsModeLabel').textContent = cloudOnly
         ? 'Mode Cloud HTTPS • Kredensial disimpan di perangkat ini'
         : 'Mode Lokal & Transfer Kredensial';
+      updateInstallPwaUI();
 
       openBackdrop('settingsSheetBackdrop');
     }
@@ -2902,8 +2993,28 @@
       /* Banners & Header Buttons */
       document.getElementById('btnStopAll').addEventListener('click', stopAllRingingDevices);
       document.getElementById('btnBannerSetup').addEventListener('click', openSettingsSheet);
+      document.getElementById('btnBannerInstallPwa').addEventListener('click', triggerPwaInstall);
+      document.getElementById('btnDismissInstallBanner').addEventListener('click', () => {
+        state.installBannerDismissed = true;
+        updateInstallPwaUI();
+      });
+      document.getElementById('btnInstallPwa').addEventListener('click', triggerPwaInstall);
       document.getElementById('btnOpenSettings').addEventListener('click', openSettingsSheet);
       document.getElementById('btnOpenClipboard').addEventListener('click', openClipboardSheet);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        state.deferredInstallPrompt = e;
+        updateInstallPwaUI();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        state.deferredInstallPrompt = null;
+        updateInstallPwaUI();
+        showToast('Aplikasi berhasil dipasang.', 'success');
+      });
+
+      updateInstallPwaUI();
 
       /* Sheet Close Handlers */
       document.getElementById('btnCloseDeviceSheet').addEventListener('click', closeAllSheets);

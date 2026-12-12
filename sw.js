@@ -1,4 +1,4 @@
-const CACHE_NAME = 'my-device-finder-ios27-v2';
+const CACHE_NAME = 'my-device-finder-ios27-v3';
 const APP_SHELL = [
   './',
   './index.html',
