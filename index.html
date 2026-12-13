@@ -1648,9 +1648,10 @@
 
     function isLocalOrLanHost(hostname) {
       if (!hostname) return true;
-      const h = hostname.toLowerCase();
+      const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
       if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) return true;
       if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+      if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       if (/^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       return false;
@@ -3442,23 +3443,37 @@
     }
 
     function decodeBase64Utf8(b64) {
-      const clean = b64.trim().replace(/\s+/g, '');
+      let clean = b64.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+      while (clean.length % 4 !== 0) clean += '=';
       const bin = atob(clean);
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
 
+    function updateExportSetupVisibility() {
+      const exportBlock = document.getElementById('exportSetupBlock');
+      if (!exportBlock) return;
+      const isLocalOrigin = !isCloudHttpsMode() && isLocalOrLanHost(window.location.hostname);
+      exportBlock.classList.toggle('hidden', !isLocalOrigin);
+    }
+
     async function copySetupCodeForOnline() {
+      const btn = document.getElementById('btnCopySetupCode');
+      const originalLabel = btn ? btn.textContent : 'Salin Kode Setup untuk Versi Online';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Mengambil Konfigurasi...';
+      }
       try {
         const resp = await fetch(`${getApiBase()}/api/client-config`, { cache: 'no-store' });
         if (!resp.ok) throw new Error('Gagal membaca konfigurasi dari server lokal.');
         const data = await resp.json();
         const payload = {
-          url: String(data.SUPABASE_URL || '').trim(),
-          key: String(data.SUPABASE_ANON_KEY || '').trim(),
-          secret: String(data.BRIDGE_SECRET || '').trim(),
-          bark_keys: data.bark_keys || {}
+          url: String(data.SUPABASE_URL || data.url || '').trim(),
+          key: String(data.SUPABASE_ANON_KEY || data.key || '').trim(),
+          secret: String(data.BRIDGE_SECRET || data.secret || '').trim(),
+          bark_keys: data.bark_keys || data.BARK_KEYS || {}
         };
         if (!payload.url || !payload.key || !payload.secret) {
           throw new Error('Kredensial Supabase di server .env belum lengkap.');
@@ -3473,6 +3488,11 @@
         }
       } catch (err) {
         showToast(err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = originalLabel;
+        }
       }
     }
 
@@ -3506,10 +3526,11 @@
       const next = { ...prev, supabaseUrl: url, supabaseAnonKey: key, bridgeSecret: secret };
       saveClientSettings(next);
 
-      if (parsed.bark_keys && typeof parsed.bark_keys === 'object') {
+      const barkMap = parsed.bark_keys || parsed.BARK_KEYS;
+      if (barkMap && typeof barkMap === 'object') {
         state.devices.forEach((d) => {
-          if (parsed.bark_keys[d.id]) {
-            d.bark_key = String(parsed.bark_keys[d.id]).trim();
+          if (barkMap[d.id]) {
+            d.bark_key = String(barkMap[d.id]).trim();
           }
         });
         saveDevicesCache();
@@ -3570,6 +3591,7 @@
       } catch (_) {}
       state.deferredInstallPrompt = null;
       updateInstallPwaUI();
+      updateExportSetupVisibility();
     }
 
     function openSettingsSheet() {
@@ -3583,12 +3605,13 @@
       document.getElementById('cfgForceDirect').checked = Boolean(cfg.forceDirect);
 
       document.getElementById('localServerFields').classList.toggle('hidden', cloudOnly);
-      document.getElementById('exportSetupBlock').classList.toggle('hidden', cloudOnly || !state.serverOnline);
+      updateExportSetupVisibility();
       document.getElementById('localRefreshBlock').classList.toggle('hidden', cloudOnly || !state.serverOnline);
       document.getElementById('settingsModeLabel').textContent = cloudOnly
         ? 'Mode Cloud HTTPS • Kredensial disimpan di perangkat ini'
         : 'Mode Lokal & Transfer Kredensial';
       updateInstallPwaUI();
+      updateExportSetupVisibility();
 
       openBackdrop('settingsSheetBackdrop');
     }
@@ -3690,6 +3713,7 @@
       document.getElementById('btnDismissInstallBanner').addEventListener('click', () => {
         state.installBannerDismissed = true;
         updateInstallPwaUI();
+      updateExportSetupVisibility();
       });
       document.getElementById('btnInstallPwa').addEventListener('click', triggerPwaInstall);
       document.getElementById('btnPingAll').addEventListener('click', pingAllDevices);
@@ -3750,15 +3774,18 @@
         e.preventDefault();
         state.deferredInstallPrompt = e;
         updateInstallPwaUI();
+      updateExportSetupVisibility();
       });
 
       window.addEventListener('appinstalled', () => {
         state.deferredInstallPrompt = null;
         updateInstallPwaUI();
+      updateExportSetupVisibility();
         showToast('Aplikasi berhasil dipasang.', 'success');
       });
 
       updateInstallPwaUI();
+      updateExportSetupVisibility();
 
       /* Sheet Close Handlers */
       document.getElementById('btnCloseDeviceSheet').addEventListener('click', closeAllSheets);
