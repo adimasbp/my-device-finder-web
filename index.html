@@ -33,6 +33,10 @@
       --orange-tint: rgba(255, 149, 0, 0.14);
       --red: #FF3B30;
       --red-tint: rgba(255, 59, 48, 0.13);
+      --slate: #475569;
+      --slate-tint: rgba(71, 85, 105, 0.12);
+      --amber: #D97706;
+      --amber-tint: rgba(245, 158, 11, 0.16);
       --radius-card: 18px;
       --radius-sheet: 28px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
@@ -172,6 +176,39 @@
     .glass-icon-btn:active {
       transform: scale(0.92);
       background: rgba(255, 255, 255, 0.95);
+    }
+
+    .glass-icon-btn.is-spinning svg {
+      animation: spin360 0.8s linear infinite;
+    }
+
+    @keyframes spin360 {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .pull-refresh-indicator {
+      max-width: 680px;
+      margin: 0 auto;
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: height 0.18s ease, opacity 0.18s ease;
+      opacity: 0;
+    }
+
+    .pull-refresh-indicator.visible {
+      opacity: 1;
+    }
+
+    .pull-refresh-indicator.refreshing svg {
+      animation: spin360 0.8s linear infinite;
     }
 
     .unread-dot {
@@ -475,13 +512,66 @@
     }
 
     .device-avatar.ios {
-      background: #F5F5F7;
-      color: #1C1C1E;
+      background: rgba(0, 122, 255, 0.11);
+      border-color: rgba(0, 122, 255, 0.16);
+      color: var(--blue);
     }
 
     .device-avatar.android {
-      background: rgba(0, 122, 255, 0.08);
+      background: rgba(52, 199, 89, 0.13);
+      border-color: rgba(52, 199, 89, 0.2);
+      color: #1B7F37;
+    }
+
+    .device-avatar.windows {
+      background: var(--slate-tint);
+      border-color: rgba(71, 85, 105, 0.18);
+      color: var(--slate);
+    }
+
+    .os-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
+    .os-badge.ios {
+      background: rgba(0, 122, 255, 0.11);
       color: var(--blue);
+    }
+
+    .os-badge.android {
+      background: rgba(52, 199, 89, 0.14);
+      color: #1B7F37;
+    }
+
+    .os-badge.windows {
+      background: var(--slate-tint);
+      color: var(--slate);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6.5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .mode-badge.tts {
+      background: var(--blue-tint);
+      color: var(--blue);
+    }
+
+    .mode-badge.flash {
+      background: var(--amber-tint);
+      color: #B45309;
     }
 
     .online-indicator {
@@ -598,13 +688,13 @@
     }
 
     .smart-bat-badge.warn {
-      background: var(--red-tint);
-      color: var(--red);
+      background: var(--orange-tint);
+      color: #B25E00;
     }
 
     .smart-bat-badge.full {
-      background: var(--orange-tint);
-      color: #B25E00;
+      background: var(--green-tint);
+      color: #1B7F37;
     }
 
     .row-action {
@@ -619,6 +709,9 @@
       font-size: 13.5px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
       white-space: nowrap;
     }
@@ -637,9 +730,30 @@
       color: var(--blue);
     }
 
+    .pill-btn.hub {
+      background: var(--slate-tint);
+      color: var(--slate);
+    }
+
+    .pill-btn.calling {
+      background: var(--amber-tint);
+      color: #B45309;
+    }
+
     .pill-btn.stop {
       background: var(--red);
       color: #FFFFFF;
+    }
+
+    .mini-spinner {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin360 0.75s linear infinite;
+      flex-shrink: 0;
     }
 
     .empty-state {
@@ -883,6 +997,11 @@
       background: var(--red);
     }
 
+    .primary-cta.calling {
+      background: #D97706;
+      color: #FFFFFF;
+    }
+
     .primary-cta.secondary {
       height: 42px;
       font-size: 14px;
@@ -988,6 +1107,90 @@
       line-height: 1.45;
       color: var(--text-secondary);
       margin: 0;
+    }
+
+    /* Telemetry Health Grid */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .telemetry-tile {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .telemetry-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-value {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .telemetry-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .telemetry-value.hot {
+      color: var(--red);
+    }
+
+    .telemetry-value.warm {
+      color: var(--orange);
+    }
+
+    .info-pill-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--blue-tint);
+      color: #0055B3;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sync-status-pill.on {
+      background: var(--green-tint);
+      color: #1B7F37;
+    }
+
+    .sync-status-pill.off {
+      background: var(--bg-fill);
+      color: var(--text-secondary);
     }
 
     /* Clipboard History */
@@ -1110,6 +1313,12 @@
           </div>
         </div>
         <div class="header-actions">
+          <button type="button" class="glass-icon-btn" id="btnPingAll" aria-label="Ping Semua Perangkat" title="Segarkan &amp; Ping Semua">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <polyline points="21 3 21 9 15 9" />
+            </svg>
+          </button>
           <button type="button" class="glass-icon-btn" id="btnOpenClipboard" aria-label="Papan Klip">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
@@ -1128,6 +1337,14 @@
       </div>
     </div>
   </header>
+
+  <div id="pullRefreshIndicator" class="pull-refresh-indicator" aria-hidden="true">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+      <polyline points="21 3 21 9 15 9" />
+    </svg>
+    <span id="pullRefreshText">Tarik untuk ping semua perangkat</span>
+  </div>
 
   <main class="main-container">
     <!-- Search & Filter -->
@@ -1148,7 +1365,7 @@
       </div>
 
       <div class="segmented-control" role="tablist" aria-label="Filter Sistem Operasi">
-        <button type="button" class="seg-btn active" data-filter="all">Semua (<span id="countAll">8</span>)</button>
+        <button type="button" class="seg-btn active" data-filter="all">Semua (<span id="countAll">9</span>)</button>
         <button type="button" class="seg-btn" data-filter="android">Android (<span id="countAndroid">6</span>)</button>
         <button type="button" class="seg-btn" data-filter="ios">iOS (<span id="countIos">2</span>)</button>
       </div>
@@ -1242,6 +1459,14 @@
         </button>
       </div>
       <div class="sheet-body">
+        <div class="info-pill-banner" id="clipboardAutoSyncBanner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <line x1="2" y1="20" x2="22" y2="20" />
+          </svg>
+          <span>Teks yang dikirim otomatis tersalin ke clipboard Laptop Windows saat laptop menyala.</span>
+        </div>
+
         <div class="sheet-card">
           <div class="sheet-field-group">
             <label class="field-label" for="clipboardInput">Teks untuk dikirim</label>
@@ -1379,16 +1604,18 @@
 
     const PRIMARY_GROUP_IDS = ['pixel-4', 'pixel-3xl', 'moto-g45'];
     const SECONDARY_GROUP_IDS = ['iphone-15-plus', 'iphone-14', 'redmi-note-12-pro', 'redmi-note-11', 'redmi-pad-2'];
+    const HUB_GROUP_IDS = ['windows-laptop'];
 
     const DEFAULT_DEVICES = [
-      { id: 'pixel-4', name: 'Pixel 4', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 4 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'pixel-3xl', name: 'Pixel 3 XL', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 3 XL ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'moto-g45', name: 'Motorola G45', os: 'android', icon: 'smartphone', tts_text: 'Halo, Motorola G45 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'iphone-15-plus', name: 'iPhone 15 Plus', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 15 Plus ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'iphone-14', name: 'iPhone 14', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 14 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'redmi-note-12-pro', name: 'Redmi Note 12 Pro', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 12 Pro ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'redmi-note-11', name: 'Redmi Note 11', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 11 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false },
-      { id: 'redmi-pad-2', name: 'Redmi Pad 2', os: 'android', icon: 'tablet', tts_text: 'Halo, Redmi Pad 2 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, last_seen: null, online: false, is_ringing: false }
+      { id: 'pixel-4', name: 'Pixel 4', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 4 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'pixel-3xl', name: 'Pixel 3 XL', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 3 XL ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'moto-g45', name: 'Motorola G45', os: 'android', icon: 'smartphone', tts_text: 'Halo, Motorola G45 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'iphone-15-plus', name: 'iPhone 15 Plus', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 15 Plus ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'iphone-14', name: 'iPhone 14', os: 'ios', icon: 'smartphone', tts_text: 'Halo, iPhone 14 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', bark_key: '', webhook_url: '', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'redmi-note-12-pro', name: 'Redmi Note 12 Pro', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 12 Pro ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'redmi-note-11', name: 'Redmi Note 11', os: 'android', icon: 'smartphone', tts_text: 'Halo, Redmi Note 11 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'redmi-pad-2', name: 'Redmi Pad 2', os: 'android', icon: 'tablet', tts_text: 'Halo, Redmi Pad 2 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
+      { id: 'windows-laptop', name: 'Laptop Windows', os: 'windows', group: 'hub', icon: 'laptop', tts_text: 'Halo, Laptop Windows ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: false, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: true, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' }
     ];
 
     const state = {
@@ -1397,6 +1624,9 @@
       search: '',
       activeDeviceId: null,
       busyIds: new Set(),
+      ackTimers: new Map(),
+      ackTimedOutIds: new Set(),
+      pingingAll: false,
       stoppingAll: false,
       serverOnline: false,
       supabaseConnected: false,
@@ -1408,6 +1638,7 @@
       wsReconnectAttempt: 0,
       wsStopping: false,
       clientConfigSyncing: false,
+      appSettings: { auto_sync_windows_clipboard: true, last_clipboard_sync_at: null },
       clips: [],
       clipboardUnread: false,
       clipboardSheetOpen: false,
@@ -1549,11 +1780,12 @@
 
     function getNetworkInfo(dev, online) {
       const ip = String(dev.local_ip || '').trim();
+      const ssid = String(dev.wifi_ssid || '').trim();
       if (ip.startsWith('192.168.100.')) {
-        return { kind: 'shop', label: 'Wi-Fi Toko' };
+        return { kind: 'shop', label: 'Wi-Fi Toko', ssid };
       }
-      if (ip || online) {
-        return { kind: 'away', label: 'Wi-Fi Lain / Seluler' };
+      if (ip || online || ssid) {
+        return { kind: 'away', label: 'Di Luar', ssid };
       }
       return null;
     }
@@ -1562,8 +1794,37 @@
       if (battery === null || battery === undefined || Number.isNaN(Number(battery))) return null;
       const pct = Number(battery);
       if (pct >= 98 && isCharging) return { text: 'Penuh • Cabut', cls: 'full' };
-      if (pct < 20 && !isCharging) return { text: 'Perlu Cas', cls: 'warn' };
+      if (pct < 25 && !isCharging) return { text: 'Perlu Cas', cls: 'warn' };
       return null;
+    }
+
+    function clearAckTracking(deviceId) {
+      const timer = state.ackTimers.get(deviceId);
+      if (timer) {
+        clearTimeout(timer);
+        state.ackTimers.delete(deviceId);
+      }
+      state.ackTimedOutIds.delete(deviceId);
+    }
+
+    function startAckTimeout(deviceId) {
+      clearAckTracking(deviceId);
+      const timer = setTimeout(() => {
+        state.ackTimers.delete(deviceId);
+        const dev = state.devices.find((d) => d.id === deviceId);
+        if (dev && dev.is_ringing && dev.ring_status === 'calling') {
+          state.ackTimedOutIds.add(deviceId);
+          renderDevices();
+        }
+      }, 6000);
+      state.ackTimers.set(deviceId, timer);
+    }
+
+    function getRingStage(dev) {
+      if (!dev || !dev.is_ringing) return 'idle';
+      if (dev.os !== 'android' || dev.ring_status === 'ringing') return 'ringing';
+      if (state.ackTimedOutIds.has(dev.id)) return 'sent_fallback';
+      return 'calling';
     }
 
     function showToast(message, type = 'info') {
@@ -1581,6 +1842,15 @@
 
     /* Inline SVG Hardware Silhouettes (stroke-width="1.75") */
     function renderDeviceSilhouette(dev, size = 22) {
+      if (dev.icon === 'laptop' || dev.os === 'windows') {
+        return `
+          <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.5" y="4.5" width="17" height="11.5" rx="1.8" />
+            <path d="M2 18.5h20" />
+            <path d="M9.5 18.5h5" />
+          </svg>
+        `;
+      }
       if (dev.icon === 'tablet') {
         return `
           <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -1612,7 +1882,7 @@
       const valid = battery !== null && battery !== undefined && !Number.isNaN(Number(battery));
       const pct = valid ? Math.max(0, Math.min(100, Number(battery))) : 0;
       const fillWidth = valid ? Math.max(1.5, (pct / 100) * 12) : 0;
-      const fillColor = !valid ? 'transparent' : pct < 20 ? '#FF3B30' : pct <= 40 ? '#FF9500' : 'currentColor';
+      const fillColor = !valid ? 'transparent' : pct < 25 ? '#FF3B30' : pct <= 40 ? '#FF9500' : 'currentColor';
       return `
         <svg width="21" height="12" viewBox="0 0 22 12" fill="none" aria-hidden="true">
           <rect x="1" y="1.5" width="16.5" height="9" rx="2.4" stroke="currentColor" stroke-width="1.4" opacity="0.82" />
@@ -1694,15 +1964,45 @@
       const batPct = (dev.battery !== null && dev.battery !== undefined) ? Math.round(Number(dev.battery)) : null;
       const net = getNetworkInfo(dev, online);
       const smartBat = getSmartBatteryLabel(batPct, Boolean(dev.is_charging));
-      const batClass = batPct !== null && batPct < 20 && !dev.is_charging
+      const batClass = batPct !== null && batPct < 25 && !dev.is_charging
         ? 'low'
         : dev.is_charging
           ? 'charging'
           : 'ok';
 
+      const avatarCls = dev.os === 'ios' ? 'ios' : (dev.os === 'windows' ? 'windows' : 'android');
+      const osBadgeLabel = dev.os === 'ios' ? 'iOS' : (dev.os === 'windows' ? 'Windows' : 'Android');
+      const ringStage = getRingStage(dev);
+
+      let modePill = '';
+      if (dev.os === 'android') {
+        if (dev.mode === 'tts') {
+          modePill = '<span class="mode-badge tts">TTS</span>';
+        } else if (dev.mode === 'flash_only') {
+          modePill = '<span class="mode-badge flash">Senter</span>';
+        }
+      }
+
+      let actionBtnHtml = '';
+      if (dev.os === 'windows') {
+        actionBtnHtml = `<button type="button" class="pill-btn hub" data-action="open-hub" data-id="${escapeHtml(dev.id)}">Buka Link</button>`;
+      } else if (ringStage === 'calling') {
+        actionBtnHtml = `<button type="button" class="pill-btn calling" data-action="stop" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}><span class="mini-spinner"></span><span>Memanggil...</span></button>`;
+      } else if (ringStage === 'ringing') {
+        actionBtnHtml = `<button type="button" class="pill-btn stop" data-action="stop" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Berbunyi • Stop'}</button>`;
+      } else if (ringStage === 'sent_fallback') {
+        actionBtnHtml = `<button type="button" class="pill-btn stop" data-action="stop" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Terkirim • Stop'}</button>`;
+      } else {
+        actionBtnHtml = `<button type="button" class="pill-btn ring" data-action="ring" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Bunyikan'}</button>`;
+      }
+
+      const statusTag = ringStage === 'ringing'
+        ? '<span class="ringing-tag">Berbunyi</span>'
+        : '';
+
       return `
         <div class="device-row ${dev.is_ringing ? 'is-ringing' : ''}" data-device-id="${escapeHtml(dev.id)}" role="button" tabindex="0">
-          <div class="device-avatar ${dev.os === 'ios' ? 'ios' : 'android'}">
+          <div class="device-avatar ${avatarCls}">
             ${renderDeviceSilhouette(dev, 21)}
             <span class="online-indicator ${dev.is_ringing ? 'ringing' : (online ? 'online' : '')}"></span>
           </div>
@@ -1710,12 +2010,14 @@
           <div class="device-main">
             <div class="device-name-line">
               <span class="device-name">${escapeHtml(dev.name)}</span>
-              ${dev.is_ringing ? '<span class="ringing-tag">Berbunyi</span>' : ''}
+              <span class="os-badge ${avatarCls}">${osBadgeLabel}</span>
+              ${statusTag}
             </div>
 
             <div class="device-sub">
               <span class="tabular">${escapeHtml(formatRelativeTime(dev.last_seen))}</span>
-              ${net ? `<span class="net-badge ${net.kind}">${escapeHtml(net.label)}</span>` : ''}
+              ${net ? `<span class="net-badge ${net.kind}">${escapeHtml(net.ssid ? `${net.ssid} • ${net.label}` : net.label)}</span>` : ''}
+              ${modePill}
             </div>
 
             <div class="battery-row">
@@ -1729,10 +2031,7 @@
           </div>
 
           <div class="row-action">
-            ${dev.is_ringing
-              ? `<button type="button" class="pill-btn stop" data-action="stop" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Stop'}</button>`
-              : `<button type="button" class="pill-btn ring" data-action="ring" data-id="${escapeHtml(dev.id)}" ${busy ? 'disabled' : ''}>${busy ? '...' : 'Bunyikan'}</button>`
-            }
+            ${actionBtnHtml}
           </div>
         </div>
       `;
@@ -1749,7 +2048,7 @@
       const filtered = state.devices.filter((dev) => {
         if (state.filter !== 'all' && dev.os !== state.filter) return false;
         if (q) {
-          const hay = `${dev.name} ${dev.id} ${dev.os} ${dev.local_ip || ''}`.toLowerCase();
+          const hay = `${dev.name} ${dev.id} ${dev.os} ${dev.local_ip || ''} ${dev.wifi_ssid || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1765,9 +2064,12 @@
       const byId = Object.fromEntries(filtered.map((d) => [d.id, d]));
       const primaryDevices = PRIMARY_GROUP_IDS.map((id) => byId[id]).filter(Boolean);
       const secondaryOrdered = SECONDARY_GROUP_IDS.map((id) => byId[id]).filter(Boolean);
-      const knownSet = new Set([...PRIMARY_GROUP_IDS, ...SECONDARY_GROUP_IDS]);
-      const extraDevices = filtered.filter((d) => !knownSet.has(d.id));
-      const otherDevices = [...secondaryOrdered, ...extraDevices];
+      const hubOrdered = HUB_GROUP_IDS.map((id) => byId[id]).filter(Boolean);
+      const knownSet = new Set([...PRIMARY_GROUP_IDS, ...SECONDARY_GROUP_IDS, ...HUB_GROUP_IDS]);
+      const extraNonHub = filtered.filter((d) => !knownSet.has(d.id) && d.group !== 'hub' && d.os !== 'windows');
+      const extraHub = filtered.filter((d) => !knownSet.has(d.id) && (d.group === 'hub' || d.os === 'windows'));
+      const otherDevices = [...secondaryOrdered, ...extraNonHub];
+      const hubDevices = [...hubOrdered, ...extraHub];
 
       let html = '';
       if (primaryDevices.length > 0) {
@@ -1790,10 +2092,23 @@
           </section>
         `;
       }
+      if (hubDevices.length > 0) {
+        html += `
+          <section class="group-section">
+            <div class="group-header">Server &amp; Hub</div>
+            <div class="grouped-card">
+              ${hubDevices.map(renderDeviceRow).join('')}
+            </div>
+          </section>
+        `;
+      }
       container.innerHTML = html;
 
       if (state.activeDeviceId) {
-        renderDeviceSheetBody();
+        const urlInput = document.getElementById('sheetOpenUrlInput');
+        if (!(state.activeDeviceId === 'windows-laptop' && urlInput && document.activeElement === urlInput)) {
+          renderDeviceSheetBody();
+        }
       }
     }
 
@@ -1809,6 +2124,9 @@
         state.devices[idx] = next;
       } else {
         state.devices.push(updatedDevice);
+      }
+      if (!updatedDevice.is_ringing || updatedDevice.ring_status === 'ringing' || updatedDevice.ring_status === 'idle') {
+        clearAckTracking(updatedDevice.id);
       }
       saveDevicesCache();
       renderDevices();
@@ -1841,6 +2159,7 @@
 
       const online = isDeviceOnline(dev);
       const isIos = dev.os === 'ios';
+      const isWindows = dev.os === 'windows';
       const busy = state.busyIds.has(dev.id);
       const mode = dev.mode || 'siren';
       const gender = dev.voice_gender || 'female';
@@ -1849,44 +2168,186 @@
       const batPct = (dev.battery !== null && dev.battery !== undefined) ? Math.round(Number(dev.battery)) : null;
       const smartBat = getSmartBatteryLabel(batPct, Boolean(dev.is_charging));
       const net = getNetworkInfo(dev, online);
+      const ringStage = getRingStage(dev);
+      const isLocalActive = !isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect;
 
       const avatar = document.getElementById('sheetDeviceAvatar');
-      avatar.className = `device-avatar ${isIos ? 'ios' : 'android'}`;
+      const avatarCls = isIos ? 'ios' : (isWindows ? 'windows' : 'android');
+      const osSubtitle = isIos ? 'iOS' : (isWindows ? 'Windows Hub' : 'Android');
+      avatar.className = `device-avatar ${avatarCls}`;
       avatar.innerHTML = renderDeviceSilhouette(dev, 22);
       document.getElementById('sheetDeviceName').textContent = dev.name;
-      document.getElementById('sheetDeviceSubtitle').textContent = `${isIos ? 'iOS' : 'Android'} • ${online ? 'Online' : 'Offline'}`;
+      document.getElementById('sheetDeviceSubtitle').textContent = `${osSubtitle} • ${online ? 'Online' : 'Offline'}`;
 
       const batText = batPct !== null
         ? `${batPct}%${dev.is_charging ? ' (Mengisi)' : ''}${smartBat ? ` • ${smartBat.text}` : ''}`
         : 'Belum tersedia';
 
-      const netText = net
-        ? `${net.label}${dev.local_ip ? ` (${dev.local_ip})` : ''}`
-        : (dev.local_ip || 'Tidak diketahui');
-
       const body = document.getElementById('deviceSheetBody');
+
+      if (isWindows) {
+        const autoSyncOn = Boolean(state.appSettings && state.appSettings.auto_sync_windows_clipboard !== false);
+        const existingUrlInput = document.getElementById('sheetOpenUrlInput');
+        const preservedUrl = existingUrlInput ? existingUrlInput.value : '';
+        body.innerHTML = `
+          <div class="sheet-card">
+            <div class="sheet-kv-row">
+              <span class="sheet-kv-label">Status</span>
+              <span class="sheet-kv-val" style="color:${online ? '#1B7F37' : 'var(--text-secondary)'}">${online ? 'Online' : 'Offline'}</span>
+            </div>
+            <div class="sheet-kv-row">
+              <span class="sheet-kv-label">Baterai Laptop</span>
+              <span class="sheet-kv-val tabular">${escapeHtml(batText)}</span>
+            </div>
+            <div class="sheet-kv-row">
+              <span class="sheet-kv-label">Wi-Fi (SSID)</span>
+              <span class="sheet-kv-val">${escapeHtml(dev.wifi_ssid || (net ? net.label : '-'))}</span>
+            </div>
+            <div class="sheet-kv-row">
+              <span class="sheet-kv-label">IP Lokal</span>
+              <span class="sheet-kv-val tabular">${escapeHtml(dev.local_ip || '-')}</span>
+            </div>
+            <div class="sheet-kv-row">
+              <span class="sheet-kv-label">Terakhir Aktif</span>
+              <span class="sheet-kv-val tabular">${escapeHtml(formatRelativeTime(dev.last_seen))}${dev.last_seen ? ` (${escapeHtml(formatExactClock(dev.last_seen))})` : ''}</span>
+            </div>
+          </div>
+
+          <div class="sheet-card">
+            ${isLocalActive ? `
+              <label class="switch-row">
+                <div>
+                  <div>Auto-Sync Clipboard Windows</div>
+                  <div class="helper-note">Salin otomatis klip masuk ke clipboard Windows</div>
+                </div>
+                <span class="ios-switch">
+                  <input id="sheetWinClipboardToggle" type="checkbox" ${autoSyncOn ? 'checked' : ''} />
+                  <span class="ios-slider"></span>
+                </span>
+              </label>
+            ` : `
+              <div class="sheet-kv-row">
+                <span class="sheet-kv-label">Auto-Sync Clipboard Windows</span>
+                <span class="sync-status-pill on">Aktif</span>
+              </div>
+            `}
+          </div>
+
+          <div class="sheet-card">
+            <div class="sheet-field-group">
+              <label class="field-label" for="sheetOpenUrlInput">Buka Link Langsung di Browser Laptop</label>
+              <input id="sheetOpenUrlInput" class="ios-input" type="url" value="${escapeHtml(preservedUrl)}" placeholder="https://contoh.com/..." autocomplete="off" />
+              <p class="helper-note">Tautan wajib diawali <span class="mono">http://</span> atau <span class="mono">https://</span> dan langsung terbuka di browser utama laptop.</p>
+              <button type="button" id="btnOpenUrlOnLaptop" class="primary-cta" style="height:46px;font-size:15px;">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                <span>Buka Link di Laptop</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const winToggle = document.getElementById('sheetWinClipboardToggle');
+        if (winToggle) {
+          winToggle.addEventListener('change', async () => {
+            try {
+              const resp = await fetch(`${getApiBase()}/api/settings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ auto_sync_windows_clipboard: winToggle.checked })
+              });
+              if (resp.ok) {
+                const data = await resp.json();
+                if (data.settings) state.appSettings = data.settings;
+                showToast(`Auto-Sync Clipboard ${winToggle.checked ? 'diaktifkan' : 'dinonaktifkan'}.`, 'success');
+              }
+            } catch (_) {
+              showToast('Gagal menyimpan pengaturan clipboard.', 'error');
+            }
+          });
+        }
+
+        document.getElementById('btnOpenUrlOnLaptop').addEventListener('click', () => {
+          const urlVal = document.getElementById('sheetOpenUrlInput').value;
+          openUrlOnLaptop(urlVal);
+        });
+        return;
+      }
+
+      const netPrimary = dev.wifi_ssid ? dev.wifi_ssid : (net ? net.label : '-');
+      const netSub = net ? net.label : (dev.local_ip || 'Tidak diketahui');
+      const screenText = dev.screen_on === true ? 'Menyala' : (dev.screen_on === false ? 'Mati' : '-');
+      const tempNum = (dev.battery_temp !== null && dev.battery_temp !== undefined && !Number.isNaN(Number(dev.battery_temp)))
+        ? Number(dev.battery_temp)
+        : null;
+      const tempText = tempNum !== null ? `${tempNum.toFixed(1)}°C` : '-';
+      const tempCls = tempNum !== null && tempNum >= 40 ? 'hot' : (tempNum !== null && tempNum >= 37 ? 'warm' : '');
+
+      let ctaClass = '';
+      let ctaHtml = '';
+      if (ringStage === 'calling') {
+        ctaClass = 'calling';
+        ctaHtml = `<span class="mini-spinner"></span><span>${busy ? 'Menghentikan...' : 'Memanggil... (Ketuk untuk Stop)'}</span>`;
+      } else if (ringStage === 'ringing') {
+        ctaClass = 'stop';
+        ctaHtml = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.2" /></svg><span>${busy ? 'Menghentikan...' : 'Berbunyi • Hentikan'}</span>`;
+      } else if (ringStage === 'sent_fallback') {
+        ctaClass = 'stop';
+        ctaHtml = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.2" /></svg><span>${busy ? 'Menghentikan...' : 'Terkirim • Stop'}</span>`;
+      } else {
+        const actionLabel = mode === 'flash_only' ? 'Kedipkan Senter' : 'Putar Suara';
+        ctaHtml = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg><span>${busy ? 'Mengirim...' : actionLabel}</span>`;
+      }
+
+      const statusText = ringStage === 'ringing'
+        ? 'Sedang Berbunyi'
+        : ringStage === 'calling'
+          ? 'Memanggil Perangkat...'
+          : ringStage === 'sent_fallback'
+            ? 'Sinyal Terkirim'
+            : (online ? 'Online' : 'Offline');
+      const statusColor = dev.is_ringing
+        ? (ringStage === 'calling' ? '#B45309' : 'var(--red)')
+        : (online ? '#1B7F37' : 'var(--text-secondary)');
+
       body.innerHTML = `
-        <button type="button" id="sheetPrimaryActionBtn" class="primary-cta ${dev.is_ringing ? 'stop' : ''}" ${busy ? 'disabled' : ''}>
-          ${dev.is_ringing
-            ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.2" /></svg><span>${busy ? 'Menghentikan...' : 'Hentikan Suara'}</span>`
-            : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" /><path d="M19.07 4.93a10 10 0 0 1 0 14.14" /></svg><span>${busy ? 'Mengirim...' : 'Putar Suara'}</span>`
-          }
+        <button type="button" id="sheetPrimaryActionBtn" class="primary-cta ${ctaClass}" ${busy ? 'disabled' : ''}>
+          ${ctaHtml}
         </button>
+
+        <div class="telemetry-grid">
+          <div class="telemetry-tile">
+            <span class="telemetry-label">Jaringan</span>
+            <span class="telemetry-value">${escapeHtml(netPrimary)}</span>
+            <span class="telemetry-sub">${escapeHtml(netSub)}</span>
+          </div>
+          <div class="telemetry-tile">
+            <span class="telemetry-label">Status Layar</span>
+            <span class="telemetry-value">${escapeHtml(screenText)}</span>
+            <span class="telemetry-sub">${online ? 'Aktif' : 'Standby'}</span>
+          </div>
+          <div class="telemetry-tile">
+            <span class="telemetry-label">Suhu Baterai</span>
+            <span class="telemetry-value tabular ${tempCls}">${escapeHtml(tempText)}</span>
+            <span class="telemetry-sub">${tempNum !== null && tempNum >= 40 ? 'Suhu Tinggi' : 'Normal'}</span>
+          </div>
+        </div>
 
         <div class="sheet-card">
           <div class="sheet-kv-row">
             <span class="sheet-kv-label">Status</span>
-            <span class="sheet-kv-val" style="color:${dev.is_ringing ? 'var(--red)' : (online ? '#1B7F37' : 'var(--text-secondary)')}">
-              ${dev.is_ringing ? 'Sedang Berbunyi' : (online ? 'Online' : 'Offline')}
-            </span>
+            <span class="sheet-kv-val" style="color:${statusColor}">${escapeHtml(statusText)}</span>
           </div>
           <div class="sheet-kv-row">
             <span class="sheet-kv-label">Baterai</span>
             <span class="sheet-kv-val tabular">${escapeHtml(batText)}</span>
           </div>
           <div class="sheet-kv-row">
-            <span class="sheet-kv-label">Jaringan / IP</span>
-            <span class="sheet-kv-val tabular">${escapeHtml(netText)}</span>
+            <span class="sheet-kv-label">IP Lokal</span>
+            <span class="sheet-kv-val tabular">${escapeHtml(dev.local_ip || 'Tidak diketahui')}</span>
           </div>
           <div class="sheet-kv-row">
             <span class="sheet-kv-label">Terakhir Aktif</span>
@@ -1897,29 +2358,33 @@
         <div class="sheet-card">
           <div class="sheet-field-group">
             <span class="field-label">Mode Panggilan</span>
-            <div class="segmented-control cols-2">
+            <div class="segmented-control ${isIos ? 'cols-2' : ''}">
               <button type="button" class="seg-btn ${mode === 'siren' ? 'active' : ''}" data-pref-mode="siren">Sirine</button>
               <button type="button" class="seg-btn ${mode === 'tts' ? 'active' : ''}" data-pref-mode="tts">Panggil Suara (TTS)</button>
+              ${!isIos ? `<button type="button" class="seg-btn ${mode === 'flash_only' ? 'active' : ''}" data-pref-mode="flash_only">Senter Saja</button>` : ''}
             </div>
+            ${!isIos && mode === 'flash_only' ? '<p class="helper-note">Mengedipkan senter tanpa suara sirine (Cari Diam-Diam).</p>' : ''}
           </div>
 
-          <div class="sheet-field-group">
-            <span class="field-label">Suara TTS</span>
-            <div class="segmented-control cols-2">
-              <button type="button" class="seg-btn ${gender === 'female' ? 'active' : ''}" data-pref-gender="female">Wanita</button>
-              <button type="button" class="seg-btn ${gender === 'male' ? 'active' : ''}" data-pref-gender="male">Pria</button>
+          ${mode !== 'flash_only' ? `
+            <div class="sheet-field-group">
+              <span class="field-label">Suara TTS</span>
+              <div class="segmented-control cols-2">
+                <button type="button" class="seg-btn ${gender === 'female' ? 'active' : ''}" data-pref-gender="female">Wanita</button>
+                <button type="button" class="seg-btn ${gender === 'male' ? 'active' : ''}" data-pref-gender="male">Pria</button>
+              </div>
             </div>
-          </div>
 
-          <div class="sheet-field-group">
-            <label class="field-label" for="sheetTtsInput">Teks Panggilan Custom</label>
-            <div class="inline-input-row">
-              <input id="sheetTtsInput" class="ios-input" type="text" value="${escapeHtml(ttsText)}" placeholder="Halo, ${escapeHtml(dev.name)} ada di sebelah sini!" />
-              <button type="button" id="btnSaveTtsText" class="small-save-btn">Simpan</button>
+            <div class="sheet-field-group">
+              <label class="field-label" for="sheetTtsInput">Teks Panggilan Custom</label>
+              <div class="inline-input-row">
+                <input id="sheetTtsInput" class="ios-input" type="text" value="${escapeHtml(ttsText)}" placeholder="Halo, ${escapeHtml(dev.name)} ada di sebelah sini!" />
+                <button type="button" id="btnSaveTtsText" class="small-save-btn">Simpan</button>
+              </div>
             </div>
-          </div>
+          ` : ''}
 
-          ${!isIos ? `
+          ${!isIos ? (mode !== 'flash_only' ? `
             <label class="switch-row">
               <span>Kedipkan Senter</span>
               <span class="ios-switch">
@@ -1927,7 +2392,7 @@
                 <span class="ios-slider"></span>
               </span>
             </label>
-          ` : `
+          ` : '') : `
             <div class="sheet-field-group">
               <span class="field-label">Jalur Pemicu iPhone</span>
               <div class="segmented-control">
@@ -1958,18 +2423,25 @@
       });
 
       body.querySelectorAll('[data-pref-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => updatePref(dev.id, { mode: btn.dataset.prefMode }));
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.prefMode;
+          const patch = nextMode === 'flash_only' ? { mode: nextMode, flash: true } : { mode: nextMode };
+          updatePref(dev.id, patch);
+        });
       });
 
       body.querySelectorAll('[data-pref-gender]').forEach((btn) => {
         btn.addEventListener('click', () => updatePref(dev.id, { voice_gender: btn.dataset.prefGender }));
       });
 
-      document.getElementById('btnSaveTtsText').addEventListener('click', () => {
-        const val = document.getElementById('sheetTtsInput').value.trim();
-        updatePref(dev.id, { tts_text: val || `Halo, ${dev.name} ada di sebelah sini!` });
-        showToast('Teks panggilan disimpan.', 'success');
-      });
+      const saveTtsBtn = document.getElementById('btnSaveTtsText');
+      if (saveTtsBtn) {
+        saveTtsBtn.addEventListener('click', () => {
+          const val = document.getElementById('sheetTtsInput').value.trim();
+          updatePref(dev.id, { tts_text: val || `Halo, ${dev.name} ada di sebelah sini!` });
+          showToast('Teks panggilan disimpan.', 'success');
+        });
+      }
 
       const flashToggle = document.getElementById('sheetFlashToggle');
       if (flashToggle) {
@@ -2150,19 +2622,25 @@
 
     async function ringDevice(deviceId) {
       const dev = state.devices.find((d) => d.id === deviceId);
-      if (!dev) return;
+      if (!dev || dev.os === 'windows') return;
 
+      const mode = dev.mode || 'siren';
       const ttsText = (dev.tts_text || '').trim() || `Halo, ${dev.name} ada di sebelah sini!`;
       const payload = {
         device_id: dev.id,
-        mode: dev.mode || 'siren',
+        mode,
         tts_text: ttsText,
         voice_gender: dev.voice_gender || 'female',
-        flash: dev.flash !== false,
+        flash: mode === 'flash_only' ? true : (dev.flash !== false),
         ios_method: dev.ios_method || 'auto'
       };
 
       state.busyIds.add(deviceId);
+      if (dev.os === 'android') {
+        dev.is_ringing = true;
+        dev.ring_status = 'calling';
+        startAckTimeout(deviceId);
+      }
       renderDevices();
 
       const cfg = loadClientSettings();
@@ -2181,6 +2659,11 @@
           clearTimeout(timer);
           const data = await resp.json();
           if (data.device) mergeDeviceUpdate(data.device);
+          if (!data.ok) {
+            clearAckTracking(deviceId);
+            dev.is_ringing = false;
+            dev.ring_status = 'idle';
+          }
           showToast(data.message || `Perintah dikirim ke ${dev.name}.`, data.ok ? 'success' : 'error');
           state.serverOnline = true;
           updateConnectionUI();
@@ -2193,6 +2676,9 @@
           if (hasDirectCredentials(cfg)) {
             useCloud = true;
           } else {
+            clearAckTracking(deviceId);
+            dev.is_ringing = false;
+            dev.ring_status = 'idle';
             showToast(`Server tidak terjangkau: ${err.message}`, 'error');
           }
         }
@@ -2203,22 +2689,28 @@
           if (dev.os === 'ios') {
             await sendCloudBarkCritical(dev, ttsText);
             if (hasDirectCredentials(cfg)) {
-              sendSupabaseRestBroadcast('finder_ring', { ...payload, device_name: dev.name, os: 'ios' }).catch(() => {});
+              sendBroadcastEvent('finder_ring', { ...payload, device_name: dev.name, os: 'ios' }).catch(() => {});
             }
             dev.is_ringing = true;
+            dev.ring_status = 'ringing';
             saveDevicesCache();
             showToast(`Bark Critical dikirim ke ${dev.name}.`, 'success');
           } else {
-            await sendSupabaseRestBroadcast('finder_ring', {
+            await sendBroadcastEvent('finder_ring', {
               ...payload,
               device_name: dev.name,
               os: dev.os
             });
             dev.is_ringing = true;
+            dev.ring_status = 'calling';
+            startAckTimeout(deviceId);
             saveDevicesCache();
-            showToast(`Sinyal Cloud dikirim ke ${dev.name}.`, 'success');
+            showToast(`Memanggil ${dev.name} via Cloud...`, 'success');
           }
         } catch (err) {
+          clearAckTracking(deviceId);
+          dev.is_ringing = false;
+          dev.ring_status = 'idle';
           showToast(err.message, 'error');
         }
       }
@@ -2231,6 +2723,8 @@
       const dev = state.devices.find((d) => d.id === deviceId);
       if (!dev) return;
 
+      clearAckTracking(deviceId);
+      dev.ring_status = 'idle';
       state.busyIds.add(deviceId);
       renderDevices();
 
@@ -2270,13 +2764,14 @@
       if (useCloud) {
         try {
           if (hasDirectCredentials(cfg)) {
-            await sendSupabaseRestBroadcast('finder_stop', {
+            await sendBroadcastEvent('finder_stop', {
               device_id: dev.id,
               device_name: dev.name,
               os: dev.os
             });
           }
           dev.is_ringing = false;
+          dev.ring_status = 'idle';
           saveDevicesCache();
           if (!silentToast) showToast(`Perintah hentikan dikirim ke ${dev.name}.`, 'info');
         } catch (err) {
@@ -2286,6 +2781,134 @@
 
       state.busyIds.delete(deviceId);
       renderDevices();
+    }
+
+    async function pingAllDevices() {
+      if (state.pingingAll) return;
+      state.pingingAll = true;
+      const pingBtn = document.getElementById('btnPingAll');
+      if (pingBtn) pingBtn.classList.add('is-spinning');
+
+      const cfg = loadClientSettings();
+      let useCloud = isCloudHttpsMode() || cfg.forceDirect || !state.serverOnline;
+
+      try {
+        if (!useCloud) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 6000);
+            const resp = await fetch(`${getApiBase()}/api/ping-all`, {
+              method: 'POST',
+              signal: controller.signal
+            });
+            clearTimeout(timer);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const data = await resp.json();
+            if (Array.isArray(data.devices) && data.devices.length > 0) {
+              const prevBark = Object.fromEntries(state.devices.map((d) => [d.id, d.bark_key]));
+              state.devices = data.devices.map((d) => ({
+                ...d,
+                bark_key: d.bark_key || prevBark[d.id] || ''
+              }));
+              saveDevicesCache();
+              renderDevices();
+            }
+            state.serverOnline = true;
+            updateConnectionUI();
+            showToast('Ping dikirim ke semua perangkat', 'success');
+            return;
+          } catch (_) {
+            state.serverOnline = false;
+            updateConnectionUI();
+            if (hasDirectCredentials(cfg)) {
+              useCloud = true;
+            } else {
+              showToast('Gagal menghubungi server lokal.', 'error');
+              return;
+            }
+          }
+        }
+
+        if (useCloud) {
+          if (!hasDirectCredentials(cfg)) {
+            showToast('Kredensial Cloud belum lengkap di Pengaturan.', 'error');
+            return;
+          }
+          await sendBroadcastEvent('finder_ping', {
+            requester: 'pwa-cloud',
+            timestamp: new Date().toISOString()
+          });
+          showToast('Ping dikirim ke semua perangkat', 'success');
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal mengirim ping.', 'error');
+      } finally {
+        state.pingingAll = false;
+        if (pingBtn) pingBtn.classList.remove('is-spinning');
+      }
+    }
+
+    async function openUrlOnLaptop(rawUrl) {
+      const cleaned = String(rawUrl || '').trim();
+      if (!/^https?:\/\/\S+/i.test(cleaned)) {
+        showToast('URL wajib diawali http:// atau https://', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnOpenUrlOnLaptop');
+      if (btn) btn.disabled = true;
+
+      const cfg = loadClientSettings();
+      let useCloud = isCloudHttpsMode() || cfg.forceDirect || !state.serverOnline;
+
+      try {
+        if (!useCloud) {
+          try {
+            const resp = await fetch(`${getApiBase()}/api/open-url`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                url: cleaned,
+                target_device_id: 'windows-laptop',
+                sender: 'Web Lokal'
+              })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.detail || 'Gagal membuka link');
+            const urlInput = document.getElementById('sheetOpenUrlInput');
+            if (urlInput) urlInput.value = '';
+            showToast('Link dibuka di browser Laptop Windows.', 'success');
+            return;
+          } catch (err) {
+            if (hasDirectCredentials(cfg)) {
+              useCloud = true;
+            } else {
+              showToast(err.message || 'Gagal membuka link di laptop.', 'error');
+              return;
+            }
+          }
+        }
+
+        if (useCloud) {
+          if (!hasDirectCredentials(cfg)) {
+            showToast('Kredensial Cloud belum lengkap di Pengaturan.', 'error');
+            return;
+          }
+          await sendBroadcastEvent('open_url', {
+            target_device_id: 'windows-laptop',
+            url: cleaned,
+            sender: 'Web Cloud',
+            timestamp: new Date().toISOString()
+          });
+          const urlInput = document.getElementById('sheetOpenUrlInput');
+          if (urlInput) urlInput.value = '';
+          showToast('Perintah buka link dikirim ke Laptop Windows.', 'success');
+        }
+      } catch (err) {
+        showToast(err.message || 'Gagal mengirim link.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function stopAllRingingDevices() {
@@ -2520,6 +3143,9 @@
         const devData = await devResp.json();
         state.serverOnline = true;
         state.supabaseConnected = Boolean(health.supabase && health.supabase.connected);
+        if (typeof health.auto_sync_windows_clipboard === 'boolean') {
+          state.appSettings.auto_sync_windows_clipboard = health.auto_sync_windows_clipboard;
+        }
         if (Array.isArray(devData.devices) && devData.devices.length > 0) {
           const prevBark = Object.fromEntries(state.devices.map((d) => [d.id, d.bark_key]));
           state.devices = devData.devices.map((d) => ({
@@ -2556,6 +3182,12 @@
           if (data.supabase) {
             state.supabaseConnected = Boolean(data.supabase.connected);
           }
+          if (data.settings) {
+            state.appSettings = data.settings;
+          }
+          if (Array.isArray(data.clips) && data.clips.length > 0) {
+            data.clips.slice().reverse().forEach((clip) => receiveClipboardClip(clip, true));
+          }
           state.serverOnline = true;
           updateConnectionUI();
           renderDevices();
@@ -2563,6 +3195,28 @@
         es.addEventListener('device_update', (ev) => {
           const data = JSON.parse(ev.data);
           if (data.device) mergeDeviceUpdate(data.device);
+        });
+        es.addEventListener('finder_ack', (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data.device_id) {
+            clearAckTracking(data.device_id);
+            const dev = state.devices.find((d) => d.id === data.device_id);
+            if (dev) {
+              dev.is_ringing = true;
+              dev.ring_status = 'ringing';
+              saveDevicesCache();
+              renderDevices();
+            }
+          }
+        });
+        es.addEventListener('settings_update', (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data.settings) {
+            state.appSettings = data.settings;
+            if (state.activeDeviceId === 'windows-laptop') {
+              renderDeviceSheetBody();
+            }
+          }
         });
         es.addEventListener('realtime_status', (ev) => {
           const data = JSON.parse(ev.data);
@@ -2688,30 +3342,67 @@
             if (!dev) return;
 
             if (innerEvent === 'device_heartbeat') {
-              if (innerPayload.battery !== undefined && innerPayload.battery !== null) {
-                dev.battery = Math.max(0, Math.min(100, Math.round(Number(innerPayload.battery))));
+              const rawBat = innerPayload.battery !== undefined && innerPayload.battery !== null
+                ? innerPayload.battery
+                : innerPayload.battery_level;
+              if (rawBat !== undefined && rawBat !== null) {
+                dev.battery = Math.max(0, Math.min(100, Math.round(Number(rawBat))));
               }
               if (innerPayload.is_charging !== undefined) dev.is_charging = Boolean(innerPayload.is_charging);
               if (innerPayload.local_ip) dev.local_ip = String(innerPayload.local_ip).trim();
-              if (innerPayload.is_ringing !== undefined) dev.is_ringing = Boolean(innerPayload.is_ringing);
+              if ('wifi_ssid' in innerPayload) {
+                const ssid = innerPayload.wifi_ssid ? String(innerPayload.wifi_ssid).trim() : '';
+                dev.wifi_ssid = ssid || null;
+              }
+              if (innerPayload.screen_on !== undefined && innerPayload.screen_on !== null) {
+                dev.screen_on = Boolean(innerPayload.screen_on);
+              }
+              if (innerPayload.battery_temp !== undefined && innerPayload.battery_temp !== null) {
+                const parsedTemp = Number(innerPayload.battery_temp);
+                if (Number.isFinite(parsedTemp)) dev.battery_temp = Math.round(parsedTemp * 10) / 10;
+              }
+              if (innerPayload.is_ringing !== undefined) {
+                dev.is_ringing = Boolean(innerPayload.is_ringing);
+                if (!dev.is_ringing) {
+                  dev.ring_status = 'idle';
+                  clearAckTracking(dev.id);
+                }
+              }
+              dev.last_seen = innerPayload.timestamp || new Date().toISOString();
+              dev.online = true;
+              saveDevicesCache();
+              renderDevices();
+            } else if (innerEvent === 'finder_ack') {
+              clearAckTracking(dev.id);
+              dev.is_ringing = true;
+              dev.ring_status = 'ringing';
               dev.last_seen = innerPayload.timestamp || new Date().toISOString();
               dev.online = true;
               saveDevicesCache();
               renderDevices();
             } else if (innerEvent === 'finder_stopped') {
+              clearAckTracking(dev.id);
               dev.is_ringing = false;
-              if (innerPayload.battery !== undefined && innerPayload.battery !== null) {
-                dev.battery = Math.max(0, Math.min(100, Math.round(Number(innerPayload.battery))));
+              dev.ring_status = 'idle';
+              const rawBat = innerPayload.battery !== undefined && innerPayload.battery !== null
+                ? innerPayload.battery
+                : innerPayload.battery_level;
+              if (rawBat !== undefined && rawBat !== null) {
+                dev.battery = Math.max(0, Math.min(100, Math.round(Number(rawBat))));
               }
               dev.last_seen = innerPayload.timestamp || new Date().toISOString();
               saveDevicesCache();
               renderDevices();
             } else if (innerEvent === 'finder_stop') {
+              clearAckTracking(dev.id);
               dev.is_ringing = false;
+              dev.ring_status = 'idle';
               saveDevicesCache();
               renderDevices();
             } else if (innerEvent === 'finder_ring') {
               dev.is_ringing = true;
+              dev.ring_status = dev.os === 'android' ? 'calling' : 'ringing';
+              if (dev.os === 'android') startAckTimeout(dev.id);
               saveDevicesCache();
               renderDevices();
             }
@@ -2948,6 +3639,8 @@
           const id = actionBtn.dataset.id;
           if (actionBtn.dataset.action === 'stop') {
             stopDevice(id);
+          } else if (actionBtn.dataset.action === 'open-hub') {
+            openDeviceSheet(id);
           } else {
             ringDevice(id);
           }
@@ -2999,8 +3692,59 @@
         updateInstallPwaUI();
       });
       document.getElementById('btnInstallPwa').addEventListener('click', triggerPwaInstall);
+      document.getElementById('btnPingAll').addEventListener('click', pingAllDevices);
       document.getElementById('btnOpenSettings').addEventListener('click', openSettingsSheet);
       document.getElementById('btnOpenClipboard').addEventListener('click', openClipboardSheet);
+
+      /* Pull-to-Refresh gesture for Ping All */
+      (function setupPullToRefresh() {
+        const indicator = document.getElementById('pullRefreshIndicator');
+        const label = document.getElementById('pullRefreshText');
+        let startY = null;
+        let pullDist = 0;
+        const threshold = 58;
+
+        window.addEventListener('touchstart', (e) => {
+          if (document.body.classList.contains('sheet-open')) return;
+          if (window.scrollY <= 0 && e.touches && e.touches.length === 1) {
+            startY = e.touches[0].clientY;
+            pullDist = 0;
+          } else {
+            startY = null;
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (startY === null || !e.touches || e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          if (dy > 8 && window.scrollY <= 0) {
+            pullDist = Math.min(84, dy * 0.55);
+            indicator.style.height = `${Math.round(pullDist)}px`;
+            indicator.classList.add('visible');
+            label.textContent = pullDist >= threshold ? 'Lepas untuk ping semua' : 'Tarik untuk ping semua perangkat';
+          } else if (dy <= 0) {
+            pullDist = 0;
+            indicator.style.height = '0px';
+            indicator.classList.remove('visible');
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', async () => {
+          if (startY === null) return;
+          const shouldTrigger = pullDist >= threshold;
+          startY = null;
+          pullDist = 0;
+          if (shouldTrigger) {
+            indicator.classList.add('refreshing');
+            indicator.style.height = '38px';
+            label.textContent = 'Mengirim ping...';
+            await pingAllDevices();
+            indicator.classList.remove('refreshing');
+          }
+          indicator.style.height = '0px';
+          indicator.classList.remove('visible');
+        }, { passive: true });
+      })();
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -3033,10 +3777,15 @@
 
       /* Clipboard Actions */
       document.getElementById('btnSendClipboard').addEventListener('click', sendClipboardText);
-      document.getElementById('btnClearAllClips').addEventListener('click', () => {
+      document.getElementById('btnClearAllClips').addEventListener('click', async () => {
         state.clips = [];
         saveClips();
         renderClipboardHistory();
+        if (!isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect) {
+          try {
+            await fetch(`${getApiBase()}/api/clipboard`, { method: 'DELETE' });
+          } catch (_) {}
+        }
         showToast('Riwayat klip dibersihkan.', 'info');
       });
 
