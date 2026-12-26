@@ -1023,8 +1023,33 @@
       justify-content: space-between;
       gap: 12px;
       padding: 11px 14px;
+      min-height: 48px;
       font-size: 14.5px;
       font-weight: 500;
+    }
+
+    .time-range-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .time-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .time-field .ios-input {
+      min-height: 44px;
+      font-size: 16px;
+    }
+
+    .target-device-meta {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
     }
 
     .switch-row + .switch-row,
@@ -1567,6 +1592,85 @@
           </div>
         </form>
 
+        <!-- Battery Health Notifications & Quiet Hours -->
+        <div>
+          <div class="group-header">Notifikasi Baterai &amp; Jam Malam</div>
+
+          <div id="batterySettingsCloudNotice" class="sheet-card hidden">
+            <div class="sheet-field-group">
+              <div class="info-pill-banner">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+                  <rect x="2" y="7" width="16" height="10" rx="2" />
+                  <line x1="22" y1="11" x2="22" y2="13" />
+                  <line x1="6" y1="10" x2="6" y2="14" />
+                </svg>
+                <span>Pengaturan notifikasi baterai dan jam malam hanya dapat diubah saat membuka dari Wi-Fi lokal Server Laptop (<span class="mono">http://192.168.100.21:8788</span>).</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="batterySettingsLocalCard" class="sheet-card">
+            <label class="switch-row">
+              <div>
+                <div>Toast Baterai di Laptop</div>
+                <div class="target-device-meta">Pop-up penuh, rendah &amp; suhu panas di layar Windows</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgBatToastEnabled" type="checkbox" checked />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <div>
+                <div>Kirim Notif ke HP Lain</div>
+                <div class="target-device-meta">Bark biasa (iPhone) &amp; Broadcast Android (auto-skip sumber)</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgBatBroadcastEnabled" type="checkbox" checked />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <div>
+                <div>Jam Malam (Bisu Total)</div>
+                <div class="target-device-meta">Tahan semua alert baterai termasuk suhu panas</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgBatQuietEnabled" type="checkbox" checked />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <div class="sheet-field-group">
+              <div class="time-range-grid">
+                <label class="time-field" for="cfgBatQuietStart">
+                  <span class="field-label">Mulai</span>
+                  <input id="cfgBatQuietStart" class="ios-input tabular" type="time" value="23:59" />
+                </label>
+                <label class="time-field" for="cfgBatQuietEnd">
+                  <span class="field-label">Selesai</span>
+                  <input id="cfgBatQuietEnd" class="ios-input tabular" type="time" value="06:00" />
+                </label>
+              </div>
+              <p class="helper-note">Mendukung rentang lintas tengah malam (default <span class="mono">23:59</span> s/d <span class="mono">06:00</span> WIB).</p>
+            </div>
+
+            <div class="sheet-field-group" style="padding-bottom:6px;">
+              <span class="field-label">Target HP Penerima (Centang per HP)</span>
+              <p class="helper-note">HP sumber peringatan otomatis dilewati agar tidak muncul notifikasi ganda.</p>
+            </div>
+            <div id="batTargetDevicesList"></div>
+
+            <div class="sheet-field-group">
+              <button type="button" id="btnSaveBatterySettings" class="primary-cta" style="height:46px;font-size:15px;">
+                Simpan Pengaturan Baterai
+              </button>
+            </div>
+          </div>
+        </div>
+
         <!-- Local Utilities & Reset -->
         <div class="sheet-card">
           <div id="installPwaBlock" class="sheet-field-group hidden">
@@ -1605,6 +1709,19 @@
     const PRIMARY_GROUP_IDS = ['pixel-4', 'pixel-3xl', 'moto-g45'];
     const SECONDARY_GROUP_IDS = ['iphone-15-plus', 'iphone-14', 'redmi-note-12-pro', 'redmi-note-11', 'redmi-pad-2'];
     const HUB_GROUP_IDS = ['windows-laptop'];
+    const BATTERY_TARGET_DEVICES_META = [
+      { id: 'iphone-15-plus', name: 'iPhone 15 Plus', channel: 'Bark (Active)' },
+      { id: 'iphone-14', name: 'iPhone 14', channel: 'Bark (Active)' },
+      { id: 'pixel-4', name: 'Pixel 4', channel: 'Android Realtime' },
+      { id: 'pixel-3xl', name: 'Pixel 3 XL', channel: 'Android Realtime' },
+      { id: 'moto-g45', name: 'Motorola G45', channel: 'Android Realtime' },
+      { id: 'redmi-note-12-pro', name: 'Redmi Note 12 Pro', channel: 'Android Realtime' },
+      { id: 'redmi-note-11', name: 'Redmi Note 11', channel: 'Android Realtime' },
+      { id: 'redmi-pad-2', name: 'Redmi Pad 2', channel: 'Android Realtime' }
+    ];
+    const DEFAULT_BATTERY_TARGETS = Object.fromEntries(
+      BATTERY_TARGET_DEVICES_META.map((item) => [item.id, true])
+    );
 
     const DEFAULT_DEVICES = [
       { id: 'pixel-4', name: 'Pixel 4', os: 'android', icon: 'smartphone', tts_text: 'Halo, Pixel 4 ada di sebelah sini!', mode: 'siren', voice_gender: 'female', flash: true, ios_method: 'auto', battery: null, is_charging: false, local_ip: null, wifi_ssid: null, screen_on: null, battery_temp: null, last_seen: null, online: false, is_ringing: false, ring_status: 'idle' },
@@ -1638,7 +1755,16 @@
       wsReconnectAttempt: 0,
       wsStopping: false,
       clientConfigSyncing: false,
-      appSettings: { auto_sync_windows_clipboard: true, last_clipboard_sync_at: null },
+      appSettings: {
+        auto_sync_windows_clipboard: true,
+        last_clipboard_sync_at: null,
+        battery_toast_enabled: true,
+        battery_broadcast_enabled: true,
+        battery_quiet_hours_enabled: true,
+        battery_quiet_start: '23:59',
+        battery_quiet_end: '06:00',
+        battery_target_devices: { ...DEFAULT_BATTERY_TARGETS }
+      },
       clips: [],
       clipboardUnread: false,
       clipboardSheetOpen: false,
@@ -3147,6 +3273,21 @@
         if (typeof health.auto_sync_windows_clipboard === 'boolean') {
           state.appSettings.auto_sync_windows_clipboard = health.auto_sync_windows_clipboard;
         }
+        if (typeof health.battery_toast_enabled === 'boolean') {
+          state.appSettings.battery_toast_enabled = health.battery_toast_enabled;
+        }
+        if (typeof health.battery_broadcast_enabled === 'boolean') {
+          state.appSettings.battery_broadcast_enabled = health.battery_broadcast_enabled;
+        }
+        if (typeof health.battery_quiet_hours_enabled === 'boolean') {
+          state.appSettings.battery_quiet_hours_enabled = health.battery_quiet_hours_enabled;
+        }
+        if (typeof health.battery_quiet_start === 'string') {
+          state.appSettings.battery_quiet_start = health.battery_quiet_start;
+        }
+        if (typeof health.battery_quiet_end === 'string') {
+          state.appSettings.battery_quiet_end = health.battery_quiet_end;
+        }
         if (Array.isArray(devData.devices) && devData.devices.length > 0) {
           const prevBark = Object.fromEntries(state.devices.map((d) => [d.id, d.bark_key]));
           state.devices = devData.devices.map((d) => ({
@@ -3184,7 +3325,14 @@
             state.supabaseConnected = Boolean(data.supabase.connected);
           }
           if (data.settings) {
-            state.appSettings = data.settings;
+            state.appSettings = {
+              ...state.appSettings,
+              ...data.settings,
+              battery_target_devices: {
+                ...DEFAULT_BATTERY_TARGETS,
+                ...(data.settings.battery_target_devices || {})
+              }
+            };
           }
           if (Array.isArray(data.clips) && data.clips.length > 0) {
             data.clips.slice().reverse().forEach((clip) => receiveClipboardClip(clip, true));
@@ -3213,9 +3361,22 @@
         es.addEventListener('settings_update', (ev) => {
           const data = JSON.parse(ev.data);
           if (data.settings) {
-            state.appSettings = data.settings;
+            state.appSettings = {
+              ...state.appSettings,
+              ...data.settings,
+              battery_target_devices: {
+                ...DEFAULT_BATTERY_TARGETS,
+                ...(data.settings.battery_target_devices || {})
+              }
+            };
             if (state.activeDeviceId === 'windows-laptop') {
               renderDeviceSheetBody();
+            }
+            const settingsOpen = document.getElementById('settingsSheetBackdrop').classList.contains('open');
+            const activeEl = document.activeElement;
+            const editingTime = activeEl && (activeEl.id === 'cfgBatQuietStart' || activeEl.id === 'cfgBatQuietEnd');
+            if (settingsOpen && !editingTime) {
+              renderBatterySettingsUI();
             }
           }
         });
@@ -3594,6 +3755,127 @@
       updateExportSetupVisibility();
     }
 
+    function renderBatterySettingsUI() {
+      const localCard = document.getElementById('batterySettingsLocalCard');
+      const cloudNotice = document.getElementById('batterySettingsCloudNotice');
+      if (!localCard || !cloudNotice) return;
+
+      const isLocalActive = !isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect;
+      localCard.classList.toggle('hidden', !isLocalActive);
+      cloudNotice.classList.toggle('hidden', isLocalActive);
+
+      const s = state.appSettings || {};
+      const toastEl = document.getElementById('cfgBatToastEnabled');
+      const broadcastEl = document.getElementById('cfgBatBroadcastEnabled');
+      const quietEl = document.getElementById('cfgBatQuietEnabled');
+      const startEl = document.getElementById('cfgBatQuietStart');
+      const endEl = document.getElementById('cfgBatQuietEnd');
+      const listEl = document.getElementById('batTargetDevicesList');
+
+      if (toastEl) toastEl.checked = s.battery_toast_enabled !== false;
+      if (broadcastEl) broadcastEl.checked = s.battery_broadcast_enabled !== false;
+      if (quietEl) quietEl.checked = s.battery_quiet_hours_enabled !== false;
+      if (startEl) startEl.value = s.battery_quiet_start || '23:59';
+      if (endEl) endEl.value = s.battery_quiet_end || '06:00';
+
+      if (listEl) {
+        const targets = { ...DEFAULT_BATTERY_TARGETS, ...(s.battery_target_devices || {}) };
+        listEl.innerHTML = BATTERY_TARGET_DEVICES_META.map((item) => `
+          <label class="switch-row">
+            <div>
+              <div>${escapeHtml(item.name)}</div>
+              <div class="target-device-meta">${escapeHtml(item.channel)}</div>
+            </div>
+            <span class="ios-switch">
+              <input type="checkbox" data-bat-target="${escapeHtml(item.id)}" ${targets[item.id] !== false ? 'checked' : ''} />
+              <span class="ios-slider"></span>
+            </span>
+          </label>
+        `).join('');
+      }
+    }
+
+    async function fetchLatestAppSettings() {
+      if (isCloudHttpsMode() || !state.serverOnline || loadClientSettings().forceDirect) return;
+      try {
+        const resp = await fetch(`${getApiBase()}/api/settings`, { cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data.settings) {
+          state.appSettings = {
+            ...state.appSettings,
+            ...data.settings,
+            battery_target_devices: {
+              ...DEFAULT_BATTERY_TARGETS,
+              ...(data.settings.battery_target_devices || {})
+            }
+          };
+          renderBatterySettingsUI();
+        }
+      } catch (_) {}
+    }
+
+    async function saveBatterySettings() {
+      const btn = document.getElementById('btnSaveBatterySettings');
+      const hhmmRe = /^([01]\d|2[0-3]):([0-5]\d)$/;
+      const startVal = (document.getElementById('cfgBatQuietStart').value || '').trim();
+      const endVal = (document.getElementById('cfgBatQuietEnd').value || '').trim();
+      if (!hhmmRe.test(startVal) || !hhmmRe.test(endVal)) {
+        showToast('Format jam malam harus HH:MM (00:00–23:59).', 'error');
+        return;
+      }
+
+      const targetDevices = {};
+      document.querySelectorAll('[data-bat-target]').forEach((input) => {
+        targetDevices[input.dataset.batTarget] = Boolean(input.checked);
+      });
+
+      const payload = {
+        battery_toast_enabled: Boolean(document.getElementById('cfgBatToastEnabled').checked),
+        battery_broadcast_enabled: Boolean(document.getElementById('cfgBatBroadcastEnabled').checked),
+        battery_quiet_hours_enabled: Boolean(document.getElementById('cfgBatQuietEnabled').checked),
+        battery_quiet_start: startVal,
+        battery_quiet_end: endVal,
+        battery_target_devices: targetDevices
+      };
+
+      const origText = btn ? btn.textContent : 'Simpan Pengaturan Baterai';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+      }
+      try {
+        const resp = await fetch(`${getApiBase()}/api/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          throw new Error(data.detail || `HTTP ${resp.status}`);
+        }
+        if (data.settings) {
+          state.appSettings = {
+            ...state.appSettings,
+            ...data.settings,
+            battery_target_devices: {
+              ...DEFAULT_BATTERY_TARGETS,
+              ...(data.settings.battery_target_devices || {})
+            }
+          };
+        }
+        renderBatterySettingsUI();
+        showToast('Pengaturan notifikasi baterai disimpan.', 'success');
+      } catch (err) {
+        showToast(`Gagal menyimpan: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+    }
+
     function openSettingsSheet() {
       const cfg = loadClientSettings();
       const cloudOnly = isCloudHttpsMode();
@@ -3610,10 +3892,12 @@
       document.getElementById('settingsModeLabel').textContent = cloudOnly
         ? 'Mode Cloud HTTPS • Kredensial disimpan di perangkat ini'
         : 'Mode Lokal & Transfer Kredensial';
+      renderBatterySettingsUI();
       updateInstallPwaUI();
       updateExportSetupVisibility();
 
       openBackdrop('settingsSheetBackdrop');
+      fetchLatestAppSettings();
     }
 
     function openClipboardSheet() {
@@ -3819,6 +4103,7 @@
       /* Settings Actions */
       document.getElementById('btnCopySetupCode').addEventListener('click', copySetupCodeForOnline);
       document.getElementById('btnApplySetupCode').addEventListener('click', applySetupCodeFromText);
+      document.getElementById('btnSaveBatterySettings').addEventListener('click', saveBatterySettings);
       document.getElementById('btnRefreshIcloud').addEventListener('click', handleRefreshIcloud);
 
       document.getElementById('settingsForm').addEventListener('submit', (e) => {
