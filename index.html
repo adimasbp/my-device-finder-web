@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#F2F2F7" />
+  <meta name="theme-color" content="#F3F7F6" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -14,32 +14,116 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
-      --bg-canvas: #F2F2F7;
+      --bg-canvas: #F3F7F6;
       --bg-card: #FFFFFF;
-      --bg-fill: rgba(118, 118, 128, 0.12);
-      --bg-fill-secondary: rgba(120, 120, 128, 0.16);
-      --glass-header: rgba(242, 242, 247, 0.78);
-      --glass-sheet: rgba(255, 255, 255, 0.88);
-      --glass-pill: rgba(255, 255, 255, 0.72);
-      --text-primary: #000000;
-      --text-secondary: rgba(60, 60, 67, 0.62);
-      --text-tertiary: rgba(60, 60, 67, 0.36);
-      --separator: rgba(60, 60, 67, 0.12);
-      --blue: #007AFF;
-      --blue-tint: rgba(0, 122, 255, 0.12);
-      --green: #34C759;
-      --green-tint: rgba(52, 199, 89, 0.14);
-      --orange: #FF9500;
-      --orange-tint: rgba(255, 149, 0, 0.14);
-      --red: #FF3B30;
-      --red-tint: rgba(255, 59, 48, 0.13);
-      --slate: #475569;
-      --slate-tint: rgba(71, 85, 105, 0.12);
+      --bg-input: #EBF2F0;
+      --bg-avatar: #EBF2F0;
+      --bg-fill: #EBF2F0;
+      --bg-fill-secondary: #DFECE9;
+      --glass-header: rgba(243, 247, 246, 0.88);
+      --glass-sheet: rgba(255, 255, 255, 0.96);
+      --glass-pill: #FFFFFF;
+      --glass-btn-bg: #FFFFFF;
+      --glass-btn-border: #D5E3DF;
+      --seg-active-bg: #FFFFFF;
+      --border-subtle: #D5E3DF;
+      --border-input: #C4D7D2;
+      --text-primary: #0F2421;
+      --text-secondary: #47635E;
+      --text-tertiary: #73908A;
+      --text-on-ok: #059669;
+      --text-on-warn: #B45309;
+      --separator: #D5E3DF;
+      --blue: #0D9488;
+      --blue-tint: #E6F7F5;
+      --accent-on: #FFFFFF;
+      --green: #059669;
+      --green-tint: #D1FAE5;
+      --orange: #D97706;
+      --orange-tint: #FEF3C7;
+      --red: #DC2626;
+      --red-tint: #FEE2E2;
+      --slate: #47635E;
+      --slate-tint: #EBF2F0;
       --amber: #D97706;
-      --amber-tint: rgba(245, 158, 11, 0.16);
-      --radius-card: 18px;
+      --amber-tint: #FEF3C7;
+      --radius-card: 20px;
       --radius-sheet: 28px;
       --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #040B0A;
+      --bg-card: #0D1917;
+      --bg-input: #142623;
+      --bg-avatar: #142623;
+      --bg-fill: #142623;
+      --bg-fill-secondary: #1C332F;
+      --glass-header: rgba(4, 11, 10, 0.9);
+      --glass-sheet: rgba(13, 25, 23, 0.96);
+      --glass-pill: #0D1917;
+      --glass-btn-bg: #0D1917;
+      --glass-btn-border: #1C332F;
+      --seg-active-bg: #1C332F;
+      --border-subtle: #1C332F;
+      --border-input: #25423D;
+      --text-primary: #F0FDFA;
+      --text-secondary: #89AAA4;
+      --text-tertiary: #5E7D77;
+      --text-on-ok: #10B981;
+      --text-on-warn: #F59E0B;
+      --separator: #1C332F;
+      --blue: #14B8A6;
+      --blue-tint: #133631;
+      --accent-on: #042F2E;
+      --green: #10B981;
+      --green-tint: #0B2F24;
+      --orange: #F59E0B;
+      --orange-tint: #33230A;
+      --red: #F87171;
+      --red-tint: #3A1515;
+      --slate: #89AAA4;
+      --slate-tint: #142623;
+      --amber: #F59E0B;
+      --amber-tint: #33230A;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="system"] {
+        --bg-canvas: #040B0A;
+        --bg-card: #0D1917;
+        --bg-input: #142623;
+        --bg-avatar: #142623;
+        --bg-fill: #142623;
+        --bg-fill-secondary: #1C332F;
+        --glass-header: rgba(4, 11, 10, 0.9);
+        --glass-sheet: rgba(13, 25, 23, 0.96);
+        --glass-pill: #0D1917;
+        --glass-btn-bg: #0D1917;
+        --glass-btn-border: #1C332F;
+        --seg-active-bg: #1C332F;
+        --border-subtle: #1C332F;
+        --border-input: #25423D;
+        --text-primary: #F0FDFA;
+        --text-secondary: #89AAA4;
+        --text-tertiary: #5E7D77;
+        --text-on-ok: #10B981;
+        --text-on-warn: #F59E0B;
+        --separator: #1C332F;
+        --blue: #14B8A6;
+        --blue-tint: #133631;
+        --accent-on: #042F2E;
+        --green: #10B981;
+        --green-tint: #0B2F24;
+        --orange: #F59E0B;
+        --orange-tint: #33230A;
+        --red: #F87171;
+        --red-tint: #3A1515;
+        --slate: #89AAA4;
+        --slate-tint: #142623;
+        --amber: #F59E0B;
+        --amber-tint: #33230A;
+      }
     }
 
     *, *::before, *::after {
@@ -157,14 +241,14 @@
 
     .glass-icon-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
-      border: 0.5px solid rgba(255, 255, 255, 0.85);
-      background: rgba(255, 255, 255, 0.72);
+      border: 0.5px solid var(--glass-btn-border);
+      background: var(--glass-btn-bg);
       -webkit-backdrop-filter: blur(16px) saturate(180%);
       backdrop-filter: blur(16px) saturate(180%);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
       color: var(--blue);
       display: inline-flex;
       align-items: center;
@@ -175,7 +259,7 @@
 
     .glass-icon-btn:active {
       transform: scale(0.92);
-      background: rgba(255, 255, 255, 0.95);
+      background: var(--bg-card);
     }
 
     .glass-icon-btn.is-spinning svg {
@@ -314,7 +398,8 @@
     .seg-btn {
       border: none;
       border-radius: 8.5px;
-      padding: 6px 8px;
+      min-height: 38px;
+      padding: 8px;
       background: transparent;
       color: var(--text-primary);
       font-family: var(--font-sans);
@@ -328,9 +413,9 @@
     }
 
     .seg-btn.active {
-      background: #FFFFFF;
+      background: var(--seg-active-bg);
       font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.09), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.06);
     }
 
     /* Setup Needed Inline Callout */
@@ -343,8 +428,8 @@
       margin-bottom: 14px;
       border-radius: 16px;
       background: var(--bg-card);
-      border: 0.5px solid rgba(0, 122, 255, 0.22);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--blue);
+      box-shadow: none;
     }
 
     .setup-banner.visible {
@@ -465,7 +550,7 @@
     .grouped-card {
       background: var(--bg-card);
       border-radius: var(--radius-card);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03), 0 0.5px 0 rgba(60, 60, 67, 0.05);
+      border: 1px solid var(--border-subtle);
       overflow: hidden;
     }
 
@@ -502,25 +587,25 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: #F2F2F7;
-      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      background: var(--bg-avatar);
+      border: 0.5px solid var(--border-subtle);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #1C1C1E;
+      color: var(--text-primary);
       flex-shrink: 0;
     }
 
     .device-avatar.ios {
-      background: rgba(0, 122, 255, 0.11);
-      border-color: rgba(0, 122, 255, 0.16);
+      background: var(--blue-tint);
+      border-color: var(--blue);
       color: var(--blue);
     }
 
     .device-avatar.android {
-      background: rgba(52, 199, 89, 0.13);
-      border-color: rgba(52, 199, 89, 0.2);
-      color: #1B7F37;
+      background: var(--green-tint);
+      border-color: rgba(52, 199, 89, 0.24);
+      color: var(--text-on-ok);
     }
 
     .device-avatar.windows {
@@ -541,13 +626,13 @@
     }
 
     .os-badge.ios {
-      background: rgba(0, 122, 255, 0.11);
+      background: var(--blue-tint);
       color: var(--blue);
     }
 
     .os-badge.android {
-      background: rgba(52, 199, 89, 0.14);
-      color: #1B7F37;
+      background: var(--green-tint);
+      color: var(--text-on-ok);
     }
 
     .os-badge.windows {
@@ -581,7 +666,7 @@
       width: 11px;
       height: 11px;
       border-radius: 50%;
-      border: 2px solid #FFFFFF;
+      border: 2px solid var(--bg-card);
       background: #AEAEB2;
     }
 
@@ -649,7 +734,7 @@
 
     .net-badge.shop {
       background: var(--green-tint);
-      color: #1B7F37;
+      color: var(--text-on-ok);
     }
 
     .net-badge.away {
@@ -675,8 +760,8 @@
     }
 
     .battery-inline.low { color: var(--red); font-weight: 600; }
-    .battery-inline.ok { color: #1C1C1E; }
-    .battery-inline.charging { color: #1B7F37; }
+    .battery-inline.ok { color: var(--text-primary); }
+    .battery-inline.charging { color: var(--text-on-ok); }
 
     .smart-bat-badge {
       display: inline-flex;
@@ -689,12 +774,31 @@
 
     .smart-bat-badge.warn {
       background: var(--orange-tint);
-      color: #B25E00;
+      color: var(--text-on-warn);
     }
 
     .smart-bat-badge.full {
       background: var(--green-tint);
-      color: #1B7F37;
+      color: var(--text-on-ok);
+    }
+
+    .icloud-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6.5px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .icloud-badge.ok {
+      background: var(--green-tint);
+      color: var(--text-on-ok);
+    }
+
+    .icloud-badge.warn {
+      background: var(--amber-tint);
+      color: var(--text-on-warn);
     }
 
     .row-action {
@@ -704,7 +808,8 @@
     .pill-btn {
       border: none;
       border-radius: 999px;
-      padding: 7px 14px;
+      min-height: 44px;
+      padding: 8px 14px;
       font-family: var(--font-sans);
       font-size: 13.5px;
       font-weight: 600;
@@ -862,8 +967,8 @@
     }
 
     .sheet-close-btn {
-      width: 30px;
-      height: 30px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: none;
       background: var(--bg-fill);
@@ -893,9 +998,9 @@
 
     .sheet-card {
       flex-shrink: 0;
-      background: #FFFFFF;
-      border-radius: 16px;
-      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      background: var(--bg-card);
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
       overflow: hidden;
     }
 
@@ -944,9 +1049,9 @@
 
     .ios-input, .ios-textarea {
       width: 100%;
-      border: 0.5px solid rgba(60, 60, 67, 0.16);
+      border: 0.5px solid var(--border-input);
       border-radius: 11px;
-      background: #F9F9FB;
+      background: var(--bg-input);
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 16px;
@@ -956,7 +1061,7 @@
 
     .ios-input:focus, .ios-textarea:focus {
       border-color: var(--blue);
-      background: #FFFFFF;
+      background: var(--bg-card);
     }
 
     .ios-textarea {
@@ -975,9 +1080,9 @@
       width: 100%;
       height: 50px;
       border: none;
-      border-radius: 15px;
+      border-radius: 999px;
       background: var(--blue);
-      color: #FFFFFF;
+      color: var(--accent-on);
       font-family: var(--font-sans);
       font-size: 16px;
       font-weight: 600;
@@ -1115,10 +1220,11 @@
 
     .small-save-btn {
       border: none;
-      border-radius: 10px;
-      padding: 9px 13px;
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 9px 16px;
       background: var(--blue);
-      color: #FFFFFF;
+      color: var(--accent-on);
       font-family: var(--font-sans);
       font-size: 13px;
       font-weight: 600;
@@ -1142,9 +1248,9 @@
     }
 
     .telemetry-tile {
-      background: #FFFFFF;
+      background: var(--bg-card);
       border-radius: 14px;
-      border: 0.5px solid rgba(60, 60, 67, 0.08);
+      border: 1px solid var(--border-subtle);
       padding: 10px 11px;
       display: flex;
       flex-direction: column;
@@ -1192,7 +1298,7 @@
       padding: 9px 12px;
       border-radius: 12px;
       background: var(--blue-tint);
-      color: #0055B3;
+      color: var(--blue);
       font-size: 12px;
       font-weight: 500;
       line-height: 1.35;
@@ -1210,7 +1316,7 @@
 
     .sync-status-pill.on {
       background: var(--green-tint);
-      color: #1B7F37;
+      color: var(--text-on-ok);
     }
 
     .sync-status-pill.off {
@@ -1260,7 +1366,8 @@
     .mini-btn {
       border: none;
       border-radius: 999px;
-      padding: 5px 10px;
+      min-height: 36px;
+      padding: 7px 12px;
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
@@ -1268,6 +1375,55 @@
       align-items: center;
       gap: 4px;
       cursor: pointer;
+    }
+
+    .test-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .test-pill-btn {
+      border: 0.5px solid var(--border-subtle);
+      border-radius: 11px;
+      min-height: 44px;
+      padding: 8px 6px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .test-pill-btn.full { color: var(--text-on-ok); background: var(--green-tint); border-color: transparent; }
+    .test-pill-btn.low { color: var(--text-on-warn); background: var(--orange-tint); border-color: transparent; }
+    .test-pill-btn.hot { color: var(--red); background: var(--red-tint); border-color: transparent; }
+
+    .pos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .pos-btn {
+      border: 0.5px solid var(--border-input);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pos-btn.active {
+      border-color: var(--blue);
+      background: var(--blue-tint);
+      color: var(--blue);
+      font-weight: 600;
     }
 
     .mini-btn.copy {
@@ -1592,6 +1748,21 @@
           </div>
         </form>
 
+        <!-- Appearance Theme (Light / Dark OLED) -->
+        <div>
+          <div class="group-header">Tampilan PWA</div>
+          <div class="sheet-card">
+            <div class="sheet-field-group">
+              <span class="field-label">Tema Warna</span>
+              <div class="segmented-control" role="tablist" aria-label="Tema PWA">
+                <button type="button" class="seg-btn" data-theme-pref="system">Sistem</button>
+                <button type="button" class="seg-btn" data-theme-pref="light">Terang</button>
+                <button type="button" class="seg-btn" data-theme-pref="dark">OLED Gelap</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Battery Health Notifications & Quiet Hours -->
         <div>
           <div class="group-header">Notifikasi Baterai &amp; Jam Malam</div>
@@ -1604,7 +1775,7 @@
                   <line x1="22" y1="11" x2="22" y2="13" />
                   <line x1="6" y1="10" x2="6" y2="14" />
                 </svg>
-                <span>Pengaturan notifikasi baterai dan jam malam hanya dapat diubah saat membuka dari Wi-Fi lokal Server Laptop (<span class="mono">http://192.168.100.21:8788</span>).</span>
+                <span>Pengaturan notifikasi baterai dan jam malam hanya dapat diubah saat membuka dari Wi-Fi lokal Server Laptop (<span id="laptopLanHint" class="mono">http://&lt;IP-Laptop&gt;:8788</span>).</span>
               </div>
             </div>
           </div>
@@ -1668,6 +1839,78 @@
                 Simpan Pengaturan Baterai
               </button>
             </div>
+
+            <div class="sheet-field-group">
+              <span class="field-label">Uji Notifikasi Baterai (Toast Lokal)</span>
+              <div class="test-btn-grid">
+                <button type="button" class="test-pill-btn full" data-test-bat="battery_full">Tes Penuh</button>
+                <button type="button" class="test-pill-btn low" data-test-bat="battery_low">Tes Lowbat</button>
+                <button type="button" class="test-pill-btn hot" data-test-bat="battery_hot">Tes Panas</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Toast Controls (Local Mode Only) -->
+        <div id="desktopToastSettingsSection">
+          <div class="group-header">Desktop Toast Transaksi (Windows)</div>
+          <div id="desktopToastSettingsCard" class="sheet-card">
+            <label class="switch-row">
+              <div>
+                <div>Toast Transaksi Desktop</div>
+                <div class="target-device-meta">Pop-up kartu transaksi masuk di layar laptop</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgToastEnabled" type="checkbox" checked />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <div>
+                <div>Suara Ping Halus</div>
+                <div class="target-device-meta">Mainkan suara singkat saat kartu muncul</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgToastSound" type="checkbox" />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row">
+              <div>
+                <div>Sembunyikan Total Omzet</div>
+                <div class="target-device-meta">Mode privasi di baris footer kartu transaksi</div>
+              </div>
+              <span class="ios-switch">
+                <input id="cfgToastHideTotal" type="checkbox" />
+                <span class="ios-slider"></span>
+              </span>
+            </label>
+
+            <div class="sheet-field-group">
+              <span class="field-label">Tema Kartu Toast</span>
+              <div class="segmented-control cols-2">
+                <button type="button" class="seg-btn" data-toast-theme="glass_light">Terang</button>
+                <button type="button" class="seg-btn" data-toast-theme="glass_dark">Gelap</button>
+              </div>
+            </div>
+
+            <div class="sheet-field-group">
+              <span class="field-label">Posisi Toast</span>
+              <div class="pos-grid">
+                <button type="button" class="pos-btn" data-toast-pos="top_center">Tengah Atas</button>
+                <button type="button" class="pos-btn" data-toast-pos="top_right">Kanan Atas</button>
+                <button type="button" class="pos-btn" data-toast-pos="bottom_left">Kiri Bawah</button>
+                <button type="button" class="pos-btn" data-toast-pos="bottom_right">Kanan Bawah</button>
+              </div>
+            </div>
+
+            <div class="sheet-field-group">
+              <button type="button" id="btnSaveToastSettings" class="primary-cta" style="height:46px;font-size:15px;">
+                Simpan Pengaturan Toast
+              </button>
+            </div>
           </div>
         </div>
 
@@ -1705,6 +1948,7 @@
     const STORAGE_DEVICES_KEY = 'mdf_devices_cache_v2';
     const LEGACY_DEVICES_KEY = 'mdf_devices_cache_v1';
     const STORAGE_CLIPBOARD_KEY = 'mdf_clipboard_v1';
+    const STORAGE_THEME_KEY = 'mdf_theme_v1';
 
     const PRIMARY_GROUP_IDS = ['pixel-4', 'pixel-3xl', 'moto-g45'];
     const SECONDARY_GROUP_IDS = ['iphone-15-plus', 'iphone-14', 'redmi-note-12-pro', 'redmi-note-11', 'redmi-pad-2'];
@@ -1755,9 +1999,15 @@
       wsReconnectAttempt: 0,
       wsStopping: false,
       clientConfigSyncing: false,
+      icloudSessions: {},
       appSettings: {
         auto_sync_windows_clipboard: true,
         last_clipboard_sync_at: null,
+        toast_notifications_enabled: true,
+        toast_position: 'top_center',
+        toast_theme: 'glass_light',
+        toast_sound_enabled: false,
+        toast_hide_daily_total: false,
         battery_toast_enabled: true,
         battery_broadcast_enabled: true,
         battery_quiet_hours_enabled: true,
@@ -1777,6 +2027,7 @@
       const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
       if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) return true;
       if (/^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
+      if (/^100\.(6[4-9]|[7-9]\d|1[0-1]\d|12[0-7])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       if (/^169\.254\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       if (/^192\.168\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
       if (/^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(h)) return true;
@@ -1785,6 +2036,33 @@
 
     function isCloudHttpsMode() {
       return window.location.protocol === 'https:' && !isLocalOrLanHost(window.location.hostname);
+    }
+
+    function getThemePreference() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY);
+      return (saved === 'light' || saved === 'dark' || saved === 'system') ? saved : 'system';
+    }
+
+    function applyThemePreference(pref) {
+      const clean = (pref === 'light' || pref === 'dark' || pref === 'system') ? pref : 'system';
+      document.documentElement.setAttribute('data-theme', clean);
+      localStorage.setItem(STORAGE_THEME_KEY, clean);
+      const isDark = clean === 'dark' || (clean === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isDark ? '#040B0A' : '#F3F7F6');
+      document.querySelectorAll('[data-theme-pref]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themePref === clean);
+      });
+    }
+
+    function getIcloudBadgeHtml(dev) {
+      if (!dev || dev.os !== 'ios') return '';
+      if (isCloudHttpsMode() || !state.serverOnline || loadClientSettings().forceDirect) return '';
+      const info = state.icloudSessions && state.icloudSessions[dev.id];
+      if (!info) return '';
+      return info.session_ready
+        ? '<span class="icloud-badge ok">iCloud Siap</span>'
+        : '<span class="icloud-badge warn">Sesi iCloud Perlu Login</span>';
     }
 
     function loadClientSettings() {
@@ -2154,6 +2432,7 @@
                 ${dev.is_charging ? renderBoltSvg() : ''}
               </span>
               ${smartBat ? `<span class="smart-bat-badge ${smartBat.cls}">${escapeHtml(smartBat.text)}</span>` : ''}
+              ${getIcloudBadgeHtml(dev)}
             </div>
           </div>
 
@@ -2320,7 +2599,7 @@
           <div class="sheet-card">
             <div class="sheet-kv-row">
               <span class="sheet-kv-label">Status</span>
-              <span class="sheet-kv-val" style="color:${online ? '#1B7F37' : 'var(--text-secondary)'}">${online ? 'Online' : 'Offline'}</span>
+              <span class="sheet-kv-val" style="color:${online ? 'var(--text-on-ok)' : 'var(--text-secondary)'}">${online ? 'Online' : 'Offline'}</span>
             </div>
             <div class="sheet-kv-row">
               <span class="sheet-kv-label">Baterai Laptop</span>
@@ -2438,7 +2717,7 @@
             : (online ? 'Online' : 'Offline');
       const statusColor = dev.is_ringing
         ? (ringStage === 'calling' ? '#B45309' : 'var(--red)')
-        : (online ? '#1B7F37' : 'var(--text-secondary)');
+        : (online ? 'var(--text-on-ok)' : 'var(--text-secondary)');
 
       body.innerHTML = `
         <button type="button" id="sheetPrimaryActionBtn" class="primary-cta ${ctaClass}" ${busy ? 'disabled' : ''}>
@@ -2480,6 +2759,11 @@
             <span class="sheet-kv-label">Terakhir Aktif</span>
             <span class="sheet-kv-val tabular">${escapeHtml(formatRelativeTime(dev.last_seen))}${dev.last_seen ? ` (${escapeHtml(formatExactClock(dev.last_seen))})` : ''}</span>
           </div>
+          ${isIos && state.icloudSessions && state.icloudSessions[dev.id] ? `
+          <div class="sheet-kv-row">
+            <span class="sheet-kv-label">Sesi iCloud Find My</span>
+            <span class="sheet-kv-val">${getIcloudBadgeHtml(dev)}</span>
+          </div>` : ''}
         </div>
 
         <div class="sheet-card">
@@ -3128,10 +3412,16 @@
       });
 
       list.querySelectorAll('[data-clip-del]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.clips = state.clips.filter((c) => c.id !== btn.dataset.clipDel);
+        btn.addEventListener('click', async () => {
+          const clipId = btn.dataset.clipDel;
+          state.clips = state.clips.filter((c) => c.id !== clipId);
           saveClips();
           renderClipboardHistory();
+          if (!isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect) {
+            try {
+              await fetch(`${getApiBase()}/api/clipboard/${encodeURIComponent(clipId)}`, { method: 'DELETE' });
+            } catch (_) {}
+          }
         });
       });
     }
@@ -3270,24 +3560,23 @@
         const devData = await devResp.json();
         state.serverOnline = true;
         state.supabaseConnected = Boolean(health.supabase && health.supabase.connected);
-        if (typeof health.auto_sync_windows_clipboard === 'boolean') {
-          state.appSettings.auto_sync_windows_clipboard = health.auto_sync_windows_clipboard;
+        if (health.icloud_sessions && typeof health.icloud_sessions === 'object') {
+          state.icloudSessions = health.icloud_sessions;
         }
-        if (typeof health.battery_toast_enabled === 'boolean') {
-          state.appSettings.battery_toast_enabled = health.battery_toast_enabled;
-        }
-        if (typeof health.battery_broadcast_enabled === 'boolean') {
-          state.appSettings.battery_broadcast_enabled = health.battery_broadcast_enabled;
-        }
-        if (typeof health.battery_quiet_hours_enabled === 'boolean') {
-          state.appSettings.battery_quiet_hours_enabled = health.battery_quiet_hours_enabled;
-        }
-        if (typeof health.battery_quiet_start === 'string') {
-          state.appSettings.battery_quiet_start = health.battery_quiet_start;
-        }
-        if (typeof health.battery_quiet_end === 'string') {
-          state.appSettings.battery_quiet_end = health.battery_quiet_end;
-        }
+        [
+          'auto_sync_windows_clipboard',
+          'toast_notifications_enabled',
+          'toast_sound_enabled',
+          'toast_hide_daily_total',
+          'battery_toast_enabled',
+          'battery_broadcast_enabled',
+          'battery_quiet_hours_enabled'
+        ].forEach((k) => {
+          if (typeof health[k] === 'boolean') state.appSettings[k] = health[k];
+        });
+        ['toast_position', 'toast_theme', 'battery_quiet_start', 'battery_quiet_end'].forEach((k) => {
+          if (typeof health[k] === 'string') state.appSettings[k] = health[k];
+        });
         if (Array.isArray(devData.devices) && devData.devices.length > 0) {
           const prevBark = Object.fromEntries(state.devices.map((d) => [d.id, d.bark_key]));
           state.devices = devData.devices.map((d) => ({
@@ -3388,6 +3677,14 @@
         es.addEventListener('shared_clipboard', (ev) => {
           const data = JSON.parse(ev.data);
           receiveClipboardClip(data, false);
+        });
+        es.addEventListener('clipboard_deleted', (ev) => {
+          const data = JSON.parse(ev.data);
+          if (data && data.id) {
+            state.clips = state.clips.filter((c) => c.id !== data.id);
+            saveClips();
+            renderClipboardHistory();
+          }
         });
         es.onerror = () => {
           disconnectSSE();
@@ -3758,11 +4055,20 @@
     function renderBatterySettingsUI() {
       const localCard = document.getElementById('batterySettingsLocalCard');
       const cloudNotice = document.getElementById('batterySettingsCloudNotice');
+      const toastSection = document.getElementById('desktopToastSettingsSection');
       if (!localCard || !cloudNotice) return;
 
       const isLocalActive = !isCloudHttpsMode() && state.serverOnline && !loadClientSettings().forceDirect;
       localCard.classList.toggle('hidden', !isLocalActive);
       cloudNotice.classList.toggle('hidden', isLocalActive);
+      if (toastSection) toastSection.classList.toggle('hidden', !isLocalActive);
+
+      const lanHint = document.getElementById('laptopLanHint');
+      if (lanHint) {
+        const laptopDev = state.devices.find((d) => d.id === 'windows-laptop');
+        const ip = laptopDev && laptopDev.local_ip ? String(laptopDev.local_ip).trim() : '';
+        lanHint.textContent = ip ? `http://${ip}:8788` : 'http://<IP-Laptop>:8788';
+      }
 
       const s = state.appSettings || {};
       const toastEl = document.getElementById('cfgBatToastEnabled');
@@ -3777,6 +4083,21 @@
       if (quietEl) quietEl.checked = s.battery_quiet_hours_enabled !== false;
       if (startEl) startEl.value = s.battery_quiet_start || '23:59';
       if (endEl) endEl.value = s.battery_quiet_end || '06:00';
+
+      const dtEnabled = document.getElementById('cfgToastEnabled');
+      const dtSound = document.getElementById('cfgToastSound');
+      const dtHide = document.getElementById('cfgToastHideTotal');
+      if (dtEnabled) dtEnabled.checked = s.toast_notifications_enabled !== false;
+      if (dtSound) dtSound.checked = Boolean(s.toast_sound_enabled);
+      if (dtHide) dtHide.checked = Boolean(s.toast_hide_daily_total);
+      const activeToastTheme = s.toast_theme || 'glass_light';
+      document.querySelectorAll('[data-toast-theme]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.toastTheme === activeToastTheme);
+      });
+      const activeToastPos = s.toast_position || 'top_center';
+      document.querySelectorAll('[data-toast-pos]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.toastPos === activeToastPos);
+      });
 
       if (listEl) {
         const targets = { ...DEFAULT_BATTERY_TARGETS, ...(s.battery_target_devices || {}) };
@@ -3876,6 +4197,60 @@
       }
     }
 
+    async function saveToastSettings() {
+      const btn = document.getElementById('btnSaveToastSettings');
+      const origText = btn ? btn.textContent : 'Simpan Pengaturan Toast';
+      const activeThemeBtn = document.querySelector('[data-toast-theme].active');
+      const activePosBtn = document.querySelector('[data-toast-pos].active');
+      const payload = {
+        toast_notifications_enabled: Boolean(document.getElementById('cfgToastEnabled').checked),
+        toast_sound_enabled: Boolean(document.getElementById('cfgToastSound').checked),
+        toast_hide_daily_total: Boolean(document.getElementById('cfgToastHideTotal').checked),
+        toast_theme: activeThemeBtn ? activeThemeBtn.dataset.toastTheme : (state.appSettings.toast_theme || 'glass_light'),
+        toast_position: activePosBtn ? activePosBtn.dataset.toastPos : (state.appSettings.toast_position || 'top_center')
+      };
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Menyimpan...';
+      }
+      try {
+        const resp = await fetch(`${getApiBase()}/api/settings`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+        if (data.settings) {
+          state.appSettings = { ...state.appSettings, ...data.settings };
+        }
+        renderBatterySettingsUI();
+        showToast('Pengaturan Desktop Toast disimpan.', 'success');
+      } catch (err) {
+        showToast(`Gagal menyimpan toast: ${err.message}`, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      }
+    }
+
+    async function triggerTestBatteryAlert(kind) {
+      try {
+        const resp = await fetch(`${getApiBase()}/api/test-battery-alert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, device_id: 'pixel-4', send_broadcast: false })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+        showToast(`Toast tes (${kind.replace('battery_', '')}) dikirim ke laptop.`, 'success');
+      } catch (err) {
+        showToast(`Gagal tes baterai: ${err.message}`, 'error');
+      }
+    }
+
     function openSettingsSheet() {
       const cfg = loadClientSettings();
       const cloudOnly = isCloudHttpsMode();
@@ -3887,11 +4262,11 @@
       document.getElementById('cfgForceDirect').checked = Boolean(cfg.forceDirect);
 
       document.getElementById('localServerFields').classList.toggle('hidden', cloudOnly);
-      updateExportSetupVisibility();
       document.getElementById('localRefreshBlock').classList.toggle('hidden', cloudOnly || !state.serverOnline);
       document.getElementById('settingsModeLabel').textContent = cloudOnly
         ? 'Mode Cloud HTTPS • Kredensial disimpan di perangkat ini'
         : 'Mode Lokal & Transfer Kredensial';
+      applyThemePreference(getThemePreference());
       renderBatterySettingsUI();
       updateInstallPwaUI();
       updateExportSetupVisibility();
@@ -3933,6 +4308,15 @@
     }
 
     function initApp() {
+      applyThemePreference(getThemePreference());
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        if (mq.addEventListener) {
+          mq.addEventListener('change', () => {
+            if (getThemePreference() === 'system') applyThemePreference('system');
+          });
+        }
+      }
       state.devices = loadDevicesCache();
       state.clips = loadClips();
       renderDevices();
@@ -4104,7 +4488,25 @@
       document.getElementById('btnCopySetupCode').addEventListener('click', copySetupCodeForOnline);
       document.getElementById('btnApplySetupCode').addEventListener('click', applySetupCodeFromText);
       document.getElementById('btnSaveBatterySettings').addEventListener('click', saveBatterySettings);
+      document.getElementById('btnSaveToastSettings').addEventListener('click', saveToastSettings);
       document.getElementById('btnRefreshIcloud').addEventListener('click', handleRefreshIcloud);
+
+      document.querySelectorAll('[data-theme-pref]').forEach((btn) => {
+        btn.addEventListener('click', () => applyThemePreference(btn.dataset.themePref));
+      });
+      document.querySelectorAll('[data-test-bat]').forEach((btn) => {
+        btn.addEventListener('click', () => triggerTestBatteryAlert(btn.dataset.testBat));
+      });
+      document.querySelectorAll('[data-toast-theme]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-toast-theme]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.querySelectorAll('[data-toast-pos]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-toast-pos]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
 
       document.getElementById('settingsForm').addEventListener('submit', (e) => {
         e.preventDefault();

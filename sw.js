@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mdf-v6-ios27';
+const CACHE_NAME = 'mdf-v8-nordic-mint';
 const APP_SHELL = [
   './',
   './index.html',
